@@ -193,11 +193,158 @@ input:focus, select:focus{
 }
 
 .btn-excel:hover{
-    background-color: #0d7223
+    background-color: #0d7223;
 }
 
 .btn-pdf:hover { 
     background-color: #6f0e0e;
+}
+
+/* ==========================================
+   BARRA DE FILTROS EN DOS NIVELES
+   ========================================== */
+.barra-filtros-dos-niveles {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.nivel-atajos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ececec;
+}
+
+.label-atajos {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2b1b54;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pills-periodo {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pill-periodo {
+    background-color: #f0edf7;
+    color: #2b1b54;
+    border: 1px solid #d5cde8;
+    padding: 10px 18px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.pill-periodo:hover {
+    background-color: #e2dbf2;
+}
+
+.pill-periodo:focus,
+.pill-periodo:active {
+    outline: none;
+    box-shadow: none;
+}
+
+.pill-periodo.activo {
+    background-color: #2b1b54;
+    color: #ffffff;
+    border-color: #2b1b54;
+    box-shadow: none;
+}
+
+.nivel-controles {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.grupo-filtro {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 140px;
+}
+
+.grupo-filtro label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+.grupo-filtro input, .grupo-filtro select {
+    padding: 10px;
+    background-color: #e0e0e0;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.grupo-filtro input:focus, .grupo-filtro select:focus {
+    outline: 2px solid #28a745;
+}
+
+.grupo-botones-filtro {
+    display: flex;
+    gap: 8px;
+    min-width: 190px;
+}
+
+.btn-filtrar {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+}
+.btn-filtrar:hover { background-color: #0d7223; }
+
+.btn-limpiar {
+    background-color: #e32626;
+    color: white;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.3s ease;
+    flex: 1;
+    font-size: 14px;
+}
+.btn-limpiar:hover { background-color: #9b1b1b; }
+
+.btn-filtrar i,
+.btn-limpiar i {
+    margin-right: 6px;
 }
 
 .btn-whatsapp {
@@ -219,10 +366,53 @@ input:focus, select:focus{
     color:#888;
 }
 
+/* ==========================================
+   TABLA Y BARRA DE DESPLAZAMIENTO PERMANENTE
+   ========================================== */
 .table-responsive-wrapper { 
     width: 100%; 
     overflow-x: auto; 
-    border-radius: 6px; 
+    border-radius: 6px;
+    background-color: #ffffff;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.table-responsive-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+.table-responsive-wrapper.con-scroll-activo {
+    border-radius: 6px 6px 0 0;
+}
+
+.scroll-custom-track {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 12px;
+    background-color: #e6e2f0;
+    border-radius: 0 0 6px 6px;
+    border-top: 1px solid #d5cde8;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.scroll-custom-thumb {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    height: 8px;
+    background-color: #2b1b54;
+    border-radius: 4px;
+    cursor: grab;
+    transition: background-color 0.2s ease;
+}
+
+.scroll-custom-thumb:hover,
+.scroll-custom-thumb:active {
+    background-color: #462d85;
+    cursor: grabbing;
 }
 
 .tabla-moderna { 
@@ -241,6 +431,13 @@ input:focus, select:focus{
     padding: 15px; 
     text-align: center; 
     border-bottom: 1px solid #ccc; 
+}
+
+.tabla-moderna td.tabla-vacia {
+    text-align: center;
+    padding: 24px;
+    color: #666;
+    font-weight: 600;
 }
 
 .estado-pendiente {
@@ -391,84 +588,6 @@ input:focus, select:focus{
     background-color: #28a745; color: white; border-color: #28a745; 
 }
 
-.barra-filtros {
-    background: #ffffff;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    padding: 20px;
-    margin-bottom: 25px;
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    align-items: flex-end;
-}
-.grupo-filtro {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 150px;
-}
-.grupo-filtro label {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: #333;
-}
-.grupo-filtro input, .grupo-filtro select {
-    padding: 10px;
-    background-color: #e0e0e0;
-    border: none;
-    border-radius: 2px;
-    font-size: 14px;
-    width: 100%;
-}
-.grupo-filtro input:focus, .grupo-filtro select:focus {
-    outline: 2px solid #28a745;
-}
-.grupo-botones-filtro {
-    display: flex;
-    gap: 10px;
-    flex: 1;
-    min-width: 200px;
-}
-.btn-filtrar {
-    background-color: #28a745;
-    color: white;
-    border: none;
-    padding: 11px 20px;
-    border-radius: 4px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.5s ease;
-    flex: 1;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 14px;
-}
-.btn-filtrar:hover { background-color: #0d7223; }
-
-.btn-limpiar {
-    background-color: #e32626;
-    color: white;
-    text-decoration: none;
-    padding: 11px 20px;
-    border-radius: 4px;
-    font-weight: bold;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    transition: all 0.5s ease;
-    flex: 1;
-    font-size: 14px;
-}
-.btn-limpiar:hover { background-color: #9b1b1b; }
-
-.btn-filtrar i,
-.btn-limpiar i {
-    margin-right: 8px;
-}
-
 @media (max-width: 768px) {
     .navbar {
         justify-content: flex-start; 
@@ -537,12 +656,35 @@ input:focus, select:focus{
         width: 100%; 
         text-align: center; 
     }
-    
-    .barra-filtros {
+
+    .nivel-atajos {
         flex-direction: column;
         align-items: stretch;
     }
+
+    .pills-periodo {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        width: 100%;
+    }
+
+    .pill-periodo {
+        width: 100%;
+        text-align: center;
+        padding: 10px 8px;
+    }
+
+    .nivel-controles {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
     .grupo-botones-filtro {
-        margin-top: 10px;
+        margin-top: 8px;
+    }
+
+    .tabla-moderna td.tabla-vacia {
+        text-align: left;
     }
 }
