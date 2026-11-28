@@ -19,35 +19,60 @@
     }
 
     // ==========================================
-    // SISTEMA DE FILTRADOS (DROP DOWNS)
+    // SISTEMA DE FILTRADOS INTELIGENTE (2 NIVELES)
     // ==========================================
-    $f_fecha  = isset($_GET['f_fecha']) ? $_GET['f_fecha'] : '';
-    $f_cancha = isset($_GET['f_cancha']) ? $_GET['f_cancha'] : '';
-    $f_estado = isset($_GET['f_estado']) ? $_GET['f_estado'] : '';
+    $dia_semana = (int)date('N'); // 1 (Lunes) a 7 (Domingo)
+    $lunes_semana = date('Y-m-d', strtotime('-' . ($dia_semana - 1) . ' days'));
+    $domingo_semana = date('Y-m-d', strtotime('+' . (7 - $dia_semana) . ' days'));
+
+    $periodo  = isset($_GET['periodo']) ? trim($_GET['periodo']) : 'semana';
+    $f_desde  = isset($_GET['f_desde']) ? trim($_GET['f_desde']) : '';
+    $f_hasta  = isset($_GET['f_hasta']) ? trim($_GET['f_hasta']) : '';
+    $f_cancha = isset($_GET['f_cancha']) ? trim($_GET['f_cancha']) : '';
+    $f_estado = (isset($_GET['f_estado']) && $_GET['f_estado'] !== '') ? trim($_GET['f_estado']) : 'Pendiente';
+
+    // Si entra sin fechas definidas, arranca en "Esta Semana" para ocultar historial viejo
+    if ($f_desde === '' && $f_hasta === '') {
+        $periodo = 'semana';
+        $f_desde = $lunes_semana;
+        $f_hasta = $domingo_semana;
+    }
 
     $where_clauses = [];
     $params = [];
 
-    if (!empty($f_fecha)) {
-        $where_clauses[] = "DATE(r.hora_inicio) = :f_fecha";
-        $params[':f_fecha'] = $f_fecha;
+    if ($f_desde !== '' && $f_hasta !== '') {
+        $where_clauses[] = "DATE(r.hora_inicio) BETWEEN :f_desde AND :f_hasta";
+        $params[':f_desde'] = $f_desde;
+        $params[':f_hasta'] = $f_hasta;
+    } elseif ($f_desde !== '') {
+        $where_clauses[] = "DATE(r.hora_inicio) >= :f_desde";
+        $params[':f_desde'] = $f_desde;
+    } elseif ($f_hasta !== '') {
+        $where_clauses[] = "DATE(r.hora_inicio) <= :f_hasta";
+        $params[':f_hasta'] = $f_hasta;
     }
-    if (!empty($f_cancha)) {
+
+    if ($f_cancha !== '') {
         $where_clauses[] = "ca.tipo_cancha LIKE :f_cancha";
         $params[':f_cancha'] = '%' . $f_cancha . '%';
     }
-    if (!empty($f_estado)) {
-        $where_clauses[] = "r.estado = :f_estado";
-        $params[':f_estado'] = $f_estado;
-    }
 
-    $where_sql = "";
-    if (count($where_clauses) > 0) {
-        $where_sql = " WHERE " . implode(" AND ", $where_clauses);
-    }
+    // Filtro estricto de estado (sin opción "Todos")
+    $where_clauses[] = "r.estado = :f_estado";
+    $params[':f_estado'] = $f_estado;
 
-    // Mantener los filtros en la URL para la paginación
-    $url_filtros = "&f_fecha=" . urlencode($f_fecha) . "&f_cancha=" . urlencode($f_cancha) . "&f_estado=" . urlencode($f_estado);
+    $where_sql = " WHERE " . implode(" AND ", $where_clauses);
+
+    // Parámetros sincronizados para Paginación, PDF y Excel
+    $query_filtros = http_build_query([
+        'periodo'  => $periodo,
+        'f_desde'  => $f_desde,
+        'f_hasta'  => $f_hasta,
+        'f_cancha' => $f_cancha,
+        'f_estado' => $f_estado
+    ]);
+    $url_filtros = "&" . $query_filtros;
 
     // --- CONFIGURACIÓN DE PAGINACIÓN ADAPTADA A FILTROS ---
     $registros_por_pagina = 5; 
@@ -69,8 +94,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion de Reservas - Planeta Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <!-- Le sumamos v=6 para limpiar la caché y que tome los nuevos estilos -->
-    <link rel="stylesheet" href="../css/estilos_reservas.css?v=6">
+    <link rel="stylesheet" href="../css/estilos_reservas.css?v=10">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -144,9 +168,9 @@
                         <select name="id_cliente" required>
                             <option value="">> Elija un cliente <</option>
                             <?php
-                                $query = $conexion->query("SELECT idclientes, nombre, apellido FROM clientes");
+                                $query = $conexion->query("SELECT idclientes, nombre, apellido FROM clientes ORDER BY apellido ASC, nombre ASC");
                                 while($reg = $query->fetch(PDO::FETCH_ASSOC)) {
-                                    echo "<option value='".$reg['idclientes']."'>".$reg['nombre']." ".$reg['apellido']."</option>";
+                                    echo "<option value='".$reg['idclientes']."'>".htmlspecialchars($reg['nombre']." ".$reg['apellido'])."</option>";
                                 }
                             ?>
                         </select>
@@ -163,7 +187,7 @@
                                 $queryC = $conexion->query("SELECT idcancha, tipo_cancha FROM cancha");
                                 while($regC = $queryC->fetch(PDO::FETCH_ASSOC)){
                                     $selected = ($regC['idcancha'] == $cancha_pre) ? 'selected' : '';
-                                    echo "<option value='".$regC['idcancha']."' ".$selected.">".$regC['tipo_cancha']."</option>";
+                                    echo "<option value='".$regC['idcancha']."' ".$selected.">".htmlspecialchars($regC['tipo_cancha'])."</option>";
                                 }
                             ?>
                         </select>
@@ -173,9 +197,6 @@
                         <input type="time" name="hora_fin" min="15:00" max="23:59" value="<?php echo htmlspecialchars($hora_fin_pre); ?>" required>
                     </div>
                     <button type="submit" class="btn-guardar btn-full">GUARDAR RESERVA</button>
-
-                    <!--<span class="asterisco">*</span>-->
-
                 </div>
             </form>
         </div>
@@ -184,42 +205,62 @@
             <div class="header-lista-reservas">
                 <h2 class="titulo-izquierdo">LISTAS DE LAS RESERVAS</h2>
                 <div class="botones-exportar">
-                    <a href="../php/exportar_pdf_reservas.php" class="btn-exportar btn-pdf">PDF</a>
-                    <a href="../php/exportar_excel_reservas.php" class="btn-exportar btn-excel">EXCEL</a>
+                    <a href="../php/exportar_pdf_reservas.php?<?php echo $query_filtros; ?>" class="btn-exportar btn-pdf">PDF</a>
+                    <a href="../php/exportar_excel_reservas.php?<?php echo $query_filtros; ?>" class="btn-exportar btn-excel">EXCEL</a>
                 </div>
             </div>
 
-            <form action="reservas.php" method="GET" class="barra-filtros">
-                <div class="grupo-filtro">
-                    <label>Filtrar por Fecha:</label>
-                    <input type="date" name="f_fecha" value="<?php echo htmlspecialchars($f_fecha); ?>">
+            <!-- BARRA DE FILTROS EN DOS NIVELES -->
+            <form action="reservas.php" method="GET" id="formFiltrosReservas" class="barra-filtros-dos-niveles">
+                <input type="hidden" name="periodo" id="inputPeriodo" value="<?php echo htmlspecialchars($periodo); ?>">
+
+                <!-- NIVEL 1: ATAJOS RÁPIDOS DE PERÍODO -->
+                <div class="nivel-atajos">
+                    <span class="label-atajos"><i class="fas fa-calendar-alt"></i> Período rápido:</span>
+                    <div class="pills-periodo">
+                        <button type="button" class="pill-periodo <?php echo ($periodo === 'hoy') ? 'activo' : ''; ?>" data-periodo="hoy">Hoy</button>
+                        <button type="button" class="pill-periodo <?php echo ($periodo === 'semana') ? 'activo' : ''; ?>" data-periodo="semana">Esta Semana</button>
+                        <button type="button" class="pill-periodo <?php echo ($periodo === 'mes') ? 'activo' : ''; ?>" data-periodo="mes">Este Mes</button>
+                        <button type="button" class="pill-periodo <?php echo ($periodo === 'personalizado') ? 'activo' : ''; ?>" data-periodo="personalizado">Personalizado</button>
+                    </div>
                 </div>
-                <div class="grupo-filtro">
-                    <label>Tipo de Cancha:</label>
-                    <select name="f_cancha">
-                        <option value="">Todas las canchas</option>
-                        <option value="Futbol 5" <?php echo ($f_cancha == 'Futbol 5') ? 'selected' : ''; ?>>Solo Fútbol 5</option>
-                        <option value="Futbol 7" <?php echo ($f_cancha == 'Futbol 7') ? 'selected' : ''; ?>>Solo Fútbol 7</option>
-                        <option value="Padel" <?php echo ($f_cancha == 'Padel') ? 'selected' : ''; ?>>Solo Pádel</option>
-                    </select>
-                </div>
-                <div class="grupo-filtro">
-                    <label>Estado del Turno:</label>
-                    <select name="f_estado">
-                        <option value="">Todos los estados</option>
-                        <option value="Pendiente" <?php echo ($f_estado == 'Pendiente') ? 'selected' : ''; ?>>Pendiente de Seña</option>
-                        <option value="Confirmado" <?php echo ($f_estado == 'Confirmado') ? 'selected' : ''; ?>>Confirmado</option>
-                        <option value="Pagado" <?php echo ($f_estado == 'Pagado') ? 'selected' : ''; ?>>Pagado (Finalizado)</option>
-                        <option value="Cancelado" <?php echo ($f_estado == 'Cancelado') ? 'selected' : ''; ?>>Cancelado</option>
-                    </select>
-                </div>
-                <div class="grupo-botones-filtro">
-                    <button type="submit" class="btn-filtrar"><i class="fas fa-search"></i>Filtrar</button>
-                    <a href="reservas.php" class="btn-limpiar"><i class="fas fa-times"></i>Limpiar</a>
+
+                <!-- NIVEL 2: CONTROLES GRANULARES -->
+                <div class="nivel-controles">
+                    <div class="grupo-filtro">
+                        <label for="f_desde">Desde:</label>
+                        <input type="date" id="f_desde" name="f_desde" value="<?php echo htmlspecialchars($f_desde); ?>">
+                    </div>
+                    <div class="grupo-filtro">
+                        <label for="f_hasta">Hasta:</label>
+                        <input type="date" id="f_hasta" name="f_hasta" value="<?php echo htmlspecialchars($f_hasta); ?>">
+                    </div>
+                    <div class="grupo-filtro">
+                        <label for="f_cancha">Tipo de Cancha:</label>
+                        <select id="f_cancha" name="f_cancha">
+                            <option value="">Todas las canchas</option>
+                            <option value="Futbol 5" <?php echo ($f_cancha == 'Futbol 5') ? 'selected' : ''; ?>>Solo Fútbol 5</option>
+                            <option value="Futbol 7" <?php echo ($f_cancha == 'Futbol 7') ? 'selected' : ''; ?>>Solo Fútbol 7</option>
+                            <option value="Padel" <?php echo ($f_cancha == 'Padel') ? 'selected' : ''; ?>>Solo Pádel</option>
+                        </select>
+                    </div>
+                    <div class="grupo-filtro">
+                        <label for="f_estado">Estado del Turno:</label>
+                        <select id="f_estado" name="f_estado">
+                            <option value="Pendiente" <?php echo ($f_estado == 'Pendiente') ? 'selected' : ''; ?>>Pendiente de Seña</option>
+                            <option value="Confirmado" <?php echo ($f_estado == 'Confirmado') ? 'selected' : ''; ?>>Confirmado</option>
+                            <option value="Pagado" <?php echo ($f_estado == 'Pagado') ? 'selected' : ''; ?>>Pagado (Finalizado)</option>
+                            <option value="Cancelado" <?php echo ($f_estado == 'Cancelado') ? 'selected' : ''; ?>>Cancelado</option>
+                        </select>
+                    </div>
+                    <div class="grupo-botones-filtro">
+                        <button type="submit" class="btn-filtrar"><i class="fas fa-search"></i>Filtrar</button>
+                        <a href="reservas.php" class="btn-limpiar"><i class="fas fa-times"></i>Limpiar</a>
+                    </div>
                 </div>
             </form>
             
-            <div class="table-responsive-wrapper">
+            <div class="table-responsive-wrapper" id="tablaReservasWrapper">
                 <table class="tabla-moderna">
                     <thead>
                         <tr>
@@ -234,19 +275,22 @@
                     </thead>
                     <tbody>
                         <?php
+                            $limit = (int)$registros_por_pagina;
+                            $offset_int = (int)$offset;
+
                             $sql = "SELECT r.idreservas, c.nombre, c.apellido, c.telefono, ca.tipo_cancha, r.hora_inicio, r.hora_fin, r.estado 
                                     FROM reservas r 
                                     LEFT JOIN clientes c ON r.clientes_idclientes = c.idclientes 
                                     JOIN cancha ca ON r.cancha_idcancha = ca.idcancha 
                                     $where_sql 
-                                    ORDER BY r.hora_inicio DESC 
-                                    LIMIT $registros_por_pagina OFFSET $offset";
+                                    ORDER BY r.hora_inicio ASC 
+                                    LIMIT " . $limit . " OFFSET " . $offset_int;
             
                             $stmt = $conexion->prepare($sql);
                             $stmt->execute($params);
 
                             if($stmt->rowCount() == 0) {
-                                echo "<tr><td colspan='7' style='text-align:center; padding: 20px;'>No se encontró información relevante para estos filtros.</td></tr>";
+                                echo "<tr><td colspan='7' class='tabla-vacia'>No se encontraron reservas para el período y estado seleccionados.</td></tr>";
                             }
 
                             while($fila = $stmt->fetch(PDO::FETCH_ASSOC)){
@@ -299,6 +343,11 @@
                 </table>
             </div>
 
+            <!-- BARRA DE DESPLAZAMIENTO HORIZONTAL PERMANENTE -->
+            <div class="scroll-custom-track" id="scrollTrackReservas">
+                <div class="scroll-custom-thumb" id="scrollThumbReservas"></div>
+            </div>
+
             <?php if($total_paginas > 1): ?>
                 <div class="paginacion-wrapper">
                     <?php if($pagina_actual > 1): ?>
@@ -319,6 +368,8 @@
     </div>
     
     <script src="../js/menu_desplegable.js"></script>
-    <script src="../js/alerta_cliente.js"></script> 
+    <script src="../js/alerta_cliente.js"></script>
+    <script src="../js/filtros_reservas.js"></script>
+
 </body>
 </html>
