@@ -279,6 +279,9 @@ input::placeholder {
     font-style: italic;
 }
 
+/* ==========================================
+   CALENDARIO DE DISPONIBILIDAD (CLIENTE)
+   ========================================== */
 .seccion-disponibilidad {
     padding-top: 10px;
 }
@@ -295,7 +298,15 @@ input::placeholder {
     text-align: center;
     font-size: 14px;
     color: #666;
-    margin-bottom: 25px;
+    margin-bottom: 14px;
+}
+
+.fecha-legible-banner {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #2b1b54;
+    margin-bottom: 18px;
 }
 
 .controles-calendario {
@@ -303,19 +314,75 @@ input::placeholder {
     flex-direction: column;
     align-items: center;
     gap: 15px;
-    margin-bottom: 25px;
+    margin-bottom: 18px;
+}
+
+.control-fecha-grupo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .control-fecha-cliente {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
+}
+
+.control-fecha-cliente label {
+    margin-bottom: 0;
 }
 
 .control-fecha-cliente input[type="date"] {
     width: auto;
     height: 40px;
     cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-nav-dia {
+    height: 40px;
+    padding: 0 14px;
+    background-color: #f1f1f1;
+    color: #222;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.25s ease;
+}
+
+.btn-nav-dia:hover {
+    background-color: #e2e2e2;
+}
+
+.btn-nav-dia.deshabilitado {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.btn-hoy-dia {
+    height: 40px;
+    padding: 0 14px;
+    background-color: #11ac35;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color 0.25s ease;
+}
+
+.btn-hoy-dia:hover {
+    background-color: #0d7223;
 }
 
 .tabs-canchas {
@@ -326,15 +393,15 @@ input::placeholder {
 }
 
 .tab-btn {
-    padding: 8px 18px;
+    padding: 9px 18px;
     background-color: #f1f1f1;
     border: 1px solid #ccc;
-    border-radius: 5px;
+    border-radius: 4px;
     font-size: 14px;
     font-weight: bold;
     color: #000000;
     cursor: pointer;
-    transition: all 0.5s ease;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .tab-btn:hover {
@@ -347,11 +414,60 @@ input::placeholder {
     border-color: #2b1b54;
 }
 
+.leyenda-cliente {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+}
+
+.leyenda-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.punto-leyenda {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.punto-libre {
+    background-color: #28a745;
+}
+
+.punto-ocupado {
+    background-color: #dc3545;
+}
+
+.sin-canchas-aviso {
+    text-align: center;
+    padding: 25px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    color: #666;
+    font-weight: 600;
+}
+
+.vista-escritorio-cliente {
+    display: block;
+}
+
+.vista-movil-cliente {
+    display: none;
+}
+
 .table-responsive-wrapper {
     width: 100%;
     overflow-x: auto;
-    padding: 10px;
-    border-radius: 8px;
+    padding: 0;
+    border-radius: 6px;
 }
 
 .tabla-calendario {
@@ -367,50 +483,248 @@ input::placeholder {
 .celda-header {
     background-color: #2b1b54;
     color: white;
-    padding: 12px;
+    padding: 12px 8px;
     text-align: center;
     font-weight: bold;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 .celda-hora {
     background-color: #34495e;
     color: white;
-    padding: 12px 5px;
+    padding: 12px 6px;
     text-align: center;
     font-weight: bold;
     width: 80px;
+    white-space: nowrap;
 }
 
 .celda-vacia {
+    padding: 0;
     background-color: #d4edda;
-    color: #155724;
-    padding: 12px;
-    text-align: center;
-    font-weight: bold;
 }
 
-.celda-libre-texto {
+.btn-celda-libre {
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    background-color: #d4edda;
+    color: #155724;
+    border: none;
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.btn-celda-libre:hover {
+    background-color: #bfe3c8;
 }
 
 .celda-ocupado {
     background-color: #f8d7da;
     color: #721c24;
-    padding: 12px;
+    padding: 12px 8px;
     text-align: center;
     font-size: 0.9em;
     vertical-align: middle;
 }
 
-.celda-sin-canchas {
-    background-color: #f8f9fa;
-}
-
 @media (max-width: 850px) {
     .reserva-card { padding: 25px 30px; }
+}
+
+@media (max-width: 768px) {
+    .contenedor-principal {
+        padding: 12px;
+    }
+
+    .reserva-card {
+        padding: 22px 16px;
+        margin-bottom: 28px;
+    }
+
+    .titulo-disponibilidad {
+        font-size: 22px;
+    }
+
+    /* Fila 1: Anterior y Siguiente lado a lado | Fila 2: Fecha | Fila 3 (si aplica): Hoy */
+    .control-fecha-grupo {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .btn-nav-dia {
+        flex: 1 1 calc(50% - 5px);
+        justify-content: center;
+        text-align: center;
+        height: 42px;
+        order: 1;
+    }
+
+    .control-fecha-cliente {
+        flex: 1 1 100%;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        order: 2;
+    }
+
+    .control-fecha-cliente input[type="date"] {
+        flex: 1;
+        width: 100%;
+        height: 42px;
+    }
+
+    .btn-hoy-dia {
+        flex: 1 1 100%;
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        height: 38px;
+        order: 3;
+    }
+
+    .tabs-canchas {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        width: 100%;
+    }
+
+    .tab-btn {
+        width: 100%;
+        text-align: center;
+        padding: 10px 6px;
+        font-size: 13px;
+    }
+
+    .vista-escritorio-cliente {
+        display: none;
+    }
+
+    .vista-movil-cliente {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .tarjeta-cancha-cliente {
+        border: 1px solid #d5d7e0;
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: #ffffff;
+    }
+
+    .cabecera-cancha-cliente {
+        background-color: #2b1b54;
+        color: #ffffff;
+        padding: 12px 14px;
+        font-weight: 700;
+        font-size: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .precio-cancha-badge {
+        background-color: rgba(255, 255, 255, 0.16);
+        padding: 3px 9px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .cuerpo-cancha-cliente {
+        padding: 12px;
+        background-color: #fafafa;
+    }
+
+    .bloque-franja-titulo {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #222;
+        margin: 8px 0 10px 0;
+    }
+
+    .bloque-franja-titulo:first-child {
+        margin-top: 2px;
+    }
+
+    .bloque-franja-titulo small {
+        color: #666;
+        font-weight: 500;
+    }
+
+    .grilla-horarios-cliente {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .grilla-horarios-cliente:last-child {
+        margin-bottom: 2px;
+    }
+
+    .slot-cliente-movil {
+        border-radius: 10px;
+        padding: 11px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 62px;
+        font-family: inherit;
+        border: 1px solid transparent;
+    }
+
+    .slot-cliente-movil .slot-hora {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .slot-cliente-movil .slot-estado {
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .slot-cliente-movil.libre {
+        background-color: #eef1f5;
+        color: #1f2937;
+        border-color: #d1d5db;
+        cursor: pointer;
+    }
+
+    .slot-cliente-movil.libre .slot-estado {
+        color: #15803d;
+    }
+
+    .slot-cliente-movil.libre:active {
+        background-color: #dcfce7;
+        border-color: #86efac;
+    }
+
+    .slot-cliente-movil.ocupado {
+        background-color: #fef2f2;
+        color: #991b1b;
+        border-color: #fecaca;
+    }
 }
 
 @media (max-width: 600px) {
@@ -438,18 +752,7 @@ input::placeholder {
     }
     
     .btn-whatsapp {
-        width: 100%;
-    }
-
-    .tabs-canchas {
-        width: 100%;
-    }
-
-    .tab-btn {
-        flex: 1;
-        text-align: center;
-        padding: 8px 5px;
-        font-size: 13px;
+        width: 100%; 
     }
     
     .mensaje-exito-contenido {
