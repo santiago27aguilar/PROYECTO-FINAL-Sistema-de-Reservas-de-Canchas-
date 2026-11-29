@@ -194,7 +194,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calendario de Turnos - Planeta Fútbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_calendario.css?v=4">
+    <link rel="stylesheet" href="../css/estilos_calendario.css?v=5">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -442,7 +442,7 @@
 
                 <!-- VISTA MÓVIL: TARJETAS POR CANCHA CON FRANJAS TARDE / NOCHE -->
                 <div class="vista-movil-canchas">
-                    <?php foreach ($canchas as$cancha): ?>
+                    <?php foreach ($canchas as $cancha): ?>
                         <?php
                             $idcancha = (int)$cancha['idcancha'];
                             $nombre_cancha_js = addslashes(htmlspecialchars($cancha['tipo_cancha'], ENT_QUOTES, 'UTF-8'));
@@ -460,36 +460,43 @@
                                     <small>14:00 - 18:00</small>
                                 </div>
                                 <div class="grilla-horarios-movil">
-                                    <?php foreach ($horas_tarde as$hd): ?>
+                                    <?php foreach ($horas_tarde as $hd): ?>
                                         <?php
-                                            $hora_real =$hd['real'];
-                                            $texto_hora =$hd['texto'];
+                                            $hora_real = $hd['real'];
+                                            $texto_hora = $hd['texto'];
 
-                                            if (isset($matriz_reservas[$idcancha][$hora_real])) {$entrada = $matriz_reservas[$idcancha][$hora_real];$es_cont = is_array($entrada) && !empty($entrada['continuacion']);
-                                                $reserva =$es_cont ? $entrada['reserva_origen'] :$entrada;
+                                            if (isset($matriz_reservas[$idcancha][$hora_real])) {
+                                                $entrada = $matriz_reservas[$idcancha][$hora_real];
+                                                $es_cont = is_array($entrada) && !empty($entrada['continuacion']);
+                                                $reserva = $es_cont ? $entrada['reserva_origen'] : $entrada;
 
                                                 $estado_raw = strtolower(trim((string)($reserva['estado'] ?? 'confirmado')));
                                                 if ($estado_raw === 'pendiente') {
-                                                    $clase_estado = 'estado-pendiente';$etiqueta_estado = 'Pendiente';
+                                                    $clase_estado = 'estado-pendiente';
+                                                    $etiqueta_estado = 'Pendiente';
                                                 } elseif ($estado_raw === 'pagado') {
-                                                    $clase_estado = 'estado-pagado';$etiqueta_estado = 'Pagado';
+                                                    $clase_estado = 'estado-pagado';
+                                                    $etiqueta_estado = 'Pagado';
                                                 } else {
-                                                    $clase_estado = 'estado-confirmado';$etiqueta_estado = 'Confirmado';
+                                                    $clase_estado = 'estado-confirmado';
+                                                    $etiqueta_estado = 'Confirmado';
                                                 }
 
                                                 $nombre_cliente = trim(($reserva['nombre'] ?? '') . ' ' . ($reserva['apellido'] ?? ''));
-                                                if ($nombre_cliente === '') {$nombre_cliente = 'Sin nombre';
+                                                if ($nombre_cliente === '') {
+                                                    $nombre_cliente = 'Sin nombre';
                                                 }
                                                 $cliente_corto = htmlspecialchars(mb_strimwidth($nombre_cliente, 0, 13, '…'), ENT_QUOTES, 'UTF-8');
                                                 $cliente_js = addslashes(htmlspecialchars($nombre_cliente, ENT_QUOTES, 'UTF-8'));
-                                                $telefono_js = addslashes(htmlspecialchars(!empty($reserva['telefono']) ? $reserva['telefono'] : 'No registrado', ENT_QUOTES, 'UTF-8'));$rango_js = addslashes(htmlspecialchars(date('H:i', strtotime($reserva['hora_inicio'])) . ' a ' . date('H:i', strtotime($reserva['hora_fin'])) . ' hs', ENT_QUOTES, 'UTF-8'));
+                                                $telefono_js = addslashes(htmlspecialchars(!empty($reserva['telefono']) ? $reserva['telefono'] : 'No registrado', ENT_QUOTES, 'UTF-8'));
+                                                $rango_js = addslashes(htmlspecialchars(date('H:i', strtotime($reserva['hora_inicio'])) . ' a ' . date('H:i', strtotime($reserva['hora_fin'])) . ' hs', ENT_QUOTES, 'UTF-8'));
                                                 $estado_js = addslashes($etiqueta_estado);
 
                                                 $onclick_js = "verDetalleTurno('{$nombre_cancha_js}', '{$cliente_js}', '{$telefono_js}', '{$rango_js}', '{$estado_js}')";
                                                 ?>
                                                 <button type="button" class="slot-hora-movil slot-ocupado <?= $clase_estado ?>" onclick="<?= $onclick_js ?>">
                                                     <span class="slot-hora"><?= $texto_hora ?></span>
-                                                    <span class="slot-estado"><?= $es_cont ? 'Cont. · ' . $etiqueta_estado :$etiqueta_estado ?></span>
+                                                    <span class="slot-estado"><?= $es_cont ? 'Cont. · ' . $etiqueta_estado : $etiqueta_estado ?></span>
                                                     <span class="slot-cliente"><?= $cliente_corto ?></span>
                                                 </button>
                                                 <?php
@@ -513,36 +520,43 @@
                                     <small>19:00 - 00:00</small>
                                 </div>
                                 <div class="grilla-horarios-movil">
-                                    <?php foreach ($horas_noche as$hd): ?>
+                                    <?php foreach ($horas_noche as $hd): ?>
                                         <?php
-                                            $hora_real =$hd['real'];
-                                            $texto_hora =$hd['texto'];
+                                            $hora_real = $hd['real'];
+                                            $texto_hora = $hd['texto'];
 
-                                            if (isset($matriz_reservas[$idcancha][$hora_real])) {$entrada = $matriz_reservas[$idcancha][$hora_real];$es_cont = is_array($entrada) && !empty($entrada['continuacion']);
-                                                $reserva =$es_cont ? $entrada['reserva_origen'] :$entrada;
+                                            if (isset($matriz_reservas[$idcancha][$hora_real])) {
+                                                $entrada = $matriz_reservas[$idcancha][$hora_real];
+                                                $es_cont = is_array($entrada) && !empty($entrada['continuacion']);
+                                                $reserva = $es_cont ? $entrada['reserva_origen'] : $entrada;
 
                                                 $estado_raw = strtolower(trim((string)($reserva['estado'] ?? 'confirmado')));
                                                 if ($estado_raw === 'pendiente') {
-                                                    $clase_estado = 'estado-pendiente';$etiqueta_estado = 'Pendiente';
+                                                    $clase_estado = 'estado-pendiente';
+                                                    $etiqueta_estado = 'Pendiente';
                                                 } elseif ($estado_raw === 'pagado') {
-                                                    $clase_estado = 'estado-pagado';$etiqueta_estado = 'Pagado';
+                                                    $clase_estado = 'estado-pagado';
+                                                    $etiqueta_estado = 'Pagado';
                                                 } else {
-                                                    $clase_estado = 'estado-confirmado';$etiqueta_estado = 'Confirmado';
+                                                    $clase_estado = 'estado-confirmado';
+                                                    $etiqueta_estado = 'Confirmado';
                                                 }
 
                                                 $nombre_cliente = trim(($reserva['nombre'] ?? '') . ' ' . ($reserva['apellido'] ?? ''));
-                                                if ($nombre_cliente === '') {$nombre_cliente = 'Sin nombre';
+                                                if ($nombre_cliente === '') {
+                                                    $nombre_cliente = 'Sin nombre';
                                                 }
                                                 $cliente_corto = htmlspecialchars(mb_strimwidth($nombre_cliente, 0, 13, '…'), ENT_QUOTES, 'UTF-8');
                                                 $cliente_js = addslashes(htmlspecialchars($nombre_cliente, ENT_QUOTES, 'UTF-8'));
-                                                $telefono_js = addslashes(htmlspecialchars(!empty($reserva['telefono']) ? $reserva['telefono'] : 'No registrado', ENT_QUOTES, 'UTF-8'));$rango_js = addslashes(htmlspecialchars(date('H:i', strtotime($reserva['hora_inicio'])) . ' a ' . date('H:i', strtotime($reserva['hora_fin'])) . ' hs', ENT_QUOTES, 'UTF-8'));
+                                                $telefono_js = addslashes(htmlspecialchars(!empty($reserva['telefono']) ? $reserva['telefono'] : 'No registrado', ENT_QUOTES, 'UTF-8'));
+                                                $rango_js = addslashes(htmlspecialchars(date('H:i', strtotime($reserva['hora_inicio'])) . ' a ' . date('H:i', strtotime($reserva['hora_fin'])) . ' hs', ENT_QUOTES, 'UTF-8'));
                                                 $estado_js = addslashes($etiqueta_estado);
 
                                                 $onclick_js = "verDetalleTurno('{$nombre_cancha_js}', '{$cliente_js}', '{$telefono_js}', '{$rango_js}', '{$estado_js}')";
                                                 ?>
                                                 <button type="button" class="slot-hora-movil slot-ocupado <?= $clase_estado ?>" onclick="<?= $onclick_js ?>">
                                                     <span class="slot-hora"><?= $texto_hora ?></span>
-                                                    <span class="slot-estado"><?= $es_cont ? 'Cont. · ' . $etiqueta_estado :$etiqueta_estado ?></span>
+                                                    <span class="slot-estado"><?= $es_cont ? 'Cont. · ' . $etiqueta_estado : $etiqueta_estado ?></span>
                                                     <span class="slot-cliente"><?= $cliente_corto ?></span>
                                                 </button>
                                                 <?php
@@ -569,9 +583,44 @@
         </div> 
     </div>
 
+    <!-- MODAL DETALLE DE TURNO -->
+    <div id="modalDetalleTurno" class="modal-turno-overlay oculto">
+        <div class="modal-turno-box" role="dialog" aria-modal="true" aria-labelledby="modalTurnoTitulo">
+            <div class="modal-turno-header">
+                <h3 id="modalTurnoTitulo"><i class="fas fa-calendar-check"></i> DATOS DEL TURNO</h3>
+                <button type="button" class="modal-turno-cerrar" id="btnCerrarModalTurnoX" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-turno-body">
+                <div class="modal-turno-fila">
+                    <span class="modal-turno-label"><i class="fas fa-futbol"></i> Cancha:</span>
+                    <span class="modal-turno-valor" id="modalTurnoCancha">-</span>
+                </div>
+                <div class="modal-turno-fila">
+                    <span class="modal-turno-label"><i class="far fa-clock"></i> Horario:</span>
+                    <span class="modal-turno-valor" id="modalTurnoHorario">-</span>
+                </div>
+                <div class="modal-turno-fila">
+                    <span class="modal-turno-label"><i class="fas fa-info-circle"></i> Estado:</span>
+                    <span class="modal-turno-badge" id="modalTurnoEstado">-</span>
+                </div>
+                <div class="modal-turno-fila">
+                    <span class="modal-turno-label"><i class="fas fa-user"></i> Jugador:</span>
+                    <span class="modal-turno-valor" id="modalTurnoJugador">-</span>
+                </div>
+                <div class="modal-turno-fila">
+                    <span class="modal-turno-label"><i class="fas fa-phone-alt"></i> Teléfono:</span>
+                    <span class="modal-turno-valor" id="modalTurnoTelefono">-</span>
+                </div>
+            </div>
+            <div class="modal-turno-footer">
+                <button type="button" class="btn-modal-turno-ok" id="btnCerrarModalTurno">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     <script src="../js/menu_desplegable.js"></script>
     <script src="../js/tabs_calendario.js"></script>
-    <script src="../js/detalle_calendario.js"></script>
+    <script src="../js/detalle_calendario.js?v=2"></script>
 
 </body>
 </html>
