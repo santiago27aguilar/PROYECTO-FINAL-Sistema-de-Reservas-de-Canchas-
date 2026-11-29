@@ -294,7 +294,7 @@ $es_filtro_por_defecto = (
                     <div class="grupo-filtro">
                         <label>Método:</label>
                         <select name="f_metodo" id="filtro-metodo-pago" onchange="document.getElementById('formFiltros').submit();">
-                            <option value="Todos" <?php echo ($f_metodo == 'Todos') ? 'selected' : ''; ?>>Todos</option>
+                            <!--<option value="Todos" <?php echo ($f_metodo == 'Todos') ? 'selected' : ''; ?>>Todos</option>-->
                             <option value="Efectivo" <?php echo ($f_metodo == 'Efectivo') ? 'selected' : ''; ?>>Efectivo</option>
                             <option value="Transferencia" <?php echo ($f_metodo == 'Transferencia') ? 'selected' : ''; ?>>Transferencia</option>
                         </select>
