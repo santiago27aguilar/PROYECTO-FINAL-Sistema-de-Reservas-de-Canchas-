@@ -1,68 +1,151 @@
 <?php
-    session_start();
-    if(!isset($_SESSION['id_usuario'])){
-        header("Location: login.php");
-        exit();
+session_start();
+if (!isset($_SESSION['id_usuario'])) {
+    header("Location: login.php");
+    exit();
+}
+include '../php/conexion.php';
+
+$rol_usuario = $_SESSION['usuario_rol'];
+
+// CAPTURAR FILTROS Y PERÍODO RÁPIDO
+$hoy_str = date('Y-m-d');
+$busqueda = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
+$f_estado = isset($_GET['f_estado']) ? $_GET['f_estado'] : 'Completado';
+$f_metodo = isset($_GET['f_metodo']) ? $_GET['f_metodo'] : 'Todos';
+$f_desde = isset($_GET['f_desde']) ? trim($_GET['f_desde']) : '';
+$f_hasta = isset($_GET['f_hasta']) ? trim($_GET['f_hasta']) : '';
+$f_fecha_legacy = isset($_GET['f_fecha']) ? trim($_GET['f_fecha']) : '';
+$rapido_raw = isset($_GET['rapido']) ? trim($_GET['rapido']) : '';
+
+if ($f_desde === '' && $f_hasta === '' && $f_fecha_legacy !== '') {
+    $f_desde = $f_fecha_legacy;
+    $f_hasta = $f_fecha_legacy;
+}
+
+// Si entra o recarga pagos.php sin filtro de fecha ni período rápido, arranca en HOY
+if ($rapido_raw === '' && $f_desde === '' && $f_hasta === '') {
+    $rapido_raw = 'hoy';
+}
+
+$rapido_activo = '';
+$sql_desde = '';
+$sql_hasta = '';
+
+if ($rapido_raw === 'hoy') {
+    $rapido_activo = 'hoy';
+    $sql_desde = $hoy_str;
+    $sql_hasta = $hoy_str;
+    $f_desde = $sql_desde;
+    $f_hasta = $sql_hasta;
+} elseif ($rapido_raw === 'semana') {
+    $rapido_activo = 'semana';
+    $sql_desde = date('Y-m-d', strtotime('monday this week', strtotime($hoy_str)));
+    $sql_hasta = date('Y-m-d', strtotime('sunday this week', strtotime($hoy_str)));
+    $f_desde = $sql_desde;
+    $f_hasta = $sql_hasta;
+} elseif ($rapido_raw === 'mes') {
+    $rapido_activo = 'mes';
+    $sql_desde = date('Y-m-01', strtotime($hoy_str));
+    $sql_hasta = date('Y-m-t', strtotime($hoy_str));
+    $f_desde = $sql_desde;
+    $f_hasta = $sql_hasta;
+} elseif ($rapido_raw === 'personalizado' || $f_desde !== '' || $f_hasta !== '') {
+    $rapido_activo = 'personalizado';
+    if ($f_desde !== '' && $f_hasta !== '') {
+        $sql_desde = $f_desde;
+        $sql_hasta = $f_hasta;
+        if ($sql_desde > $sql_hasta) {
+            $tmp = $sql_desde;
+            $sql_desde = $sql_hasta;
+            $sql_hasta = $tmp;
+        }
+    } elseif ($f_desde !== '') {
+        $sql_desde = $f_desde;
+        $sql_hasta = $f_desde;
+    } elseif ($f_hasta !== '') {
+        $sql_desde = $f_hasta;
+        $sql_hasta = $f_hasta;
     }
-    include '../php/conexion.php';
-    
-    $rol_usuario = $_SESSION['usuario_rol'];
+    $f_desde = $sql_desde;
+    $f_hasta = $sql_hasta;
+}
 
-    // CAPTURAR FILTROS
-    $busqueda = isset($_GET['buscar']) ? $_GET['buscar'] : '';
-    $f_estado = isset($_GET['f_estado']) ? $_GET['f_estado'] : 'Completado'; 
-    $f_metodo = isset($_GET['f_metodo']) ? $_GET['f_metodo'] : 'Todos'; 
-    $f_fecha = isset($_GET['f_fecha']) ? $_GET['f_fecha'] : '';
+// ARMAR CONDICIONES FILTRADAS
+$where = " WHERE 1=1 ";
+$params = [];
 
-    // ARMAR CONDICIONES
-    $where = " WHERE 1=1 ";
-    $params = [];
+if ($busqueda !== '') {
+    $where .= " AND (clientes.nombre LIKE :busqueda OR clientes.apellido LIKE :busqueda) ";
+    $params[':busqueda'] = "%$busqueda%";
+}
 
-    if ($busqueda !== '') {
-        $where .= " AND (clientes.nombre LIKE :busqueda OR clientes.apellido LIKE :busqueda) ";
-        $params[':busqueda'] = "%$busqueda%";
-    }
+if ($f_estado === 'Completado') {
+    $where .= " AND (pagos.estado = 'Completado' OR pagos.estado IS NULL) ";
+} elseif ($f_estado === 'Anulado') {
+    $where .= " AND pagos.estado = 'Anulado' ";
+}
 
-    if ($f_estado === 'Completado') {
-        $where .= " AND (pagos.estado = 'Completado' OR pagos.estado IS NULL) ";
-    } elseif ($f_estado === 'Anulado') {
-        $where .= " AND pagos.estado = 'Anulado' ";
-    }
+if ($f_metodo !== 'Todos' && $f_metodo !== '') {
+    $where .= " AND pagos.metodo_pago = :metodo ";
+    $params[':metodo'] = $f_metodo;
+}
 
-    if ($f_metodo !== 'Todos') {
-        $where .= " AND pagos.metodo_pago = :metodo ";
-        $params[':metodo'] = $f_metodo;
-    }
+if ($sql_desde !== '' && $sql_hasta !== '') {
+    $where .= " AND pagos.fecha_pago BETWEEN :f_desde AND :f_hasta ";
+    $params[':f_desde'] = $sql_desde . ' 00:00:00';
+    $params[':f_hasta'] = $sql_hasta . ' 23:59:59';
+}
 
-    if ($f_fecha !== '') {
-        $where .= " AND DATE(pagos.fecha_pago) = :fecha ";
-        $params[':fecha'] = $f_fecha;
-    }
+// PAGINACIÓN
+$registros_por_pagina = 5;
+$pagina_actual = isset($_GET['pagina']) ? (int)$_GET['pagina'] : 1;
+if ($pagina_actual < 1) $pagina_actual = 1;
+$offset = ($pagina_actual - 1) * $registros_por_pagina;
 
-    // PAGINACIÓN
-    $registros_por_pagina = 5;
-    $pagina_actual = isset($_GET['pagina']) ? (int)$_GET['pagina'] : 1;
-    if ($pagina_actual < 1) $pagina_actual = 1;
-    $offset = ($pagina_actual - 1) * $registros_por_pagina;
+// TOTAL Y SUMA DEL FILTRO ACTIVO
+$sql_resumen = "SELECT COUNT(*) AS total, COALESCE(SUM(pagos.monto), 0) AS suma_monto
+                FROM pagos
+                INNER JOIN reservas ON pagos.reservas_idreservas = reservas.idreservas
+                INNER JOIN clientes ON reservas.clientes_idclientes = clientes.idclientes
+                $where";
+$stmt_resumen = $conexion->prepare($sql_resumen);
+$stmt_resumen->execute($params);
+$resumen_filtro = $stmt_resumen->fetch(PDO::FETCH_ASSOC);
 
-    // TOTAL PARA PAGINACIÓN
-    $sql_total = "SELECT COUNT(*) as total FROM pagos JOIN reservas ON pagos.reservas_idreservas = reservas.idreservas JOIN clientes ON reservas.clientes_idclientes = clientes.idclientes $where";
-    $stmt_total = $conexion->prepare($sql_total);
-    $stmt_total->execute($params);
-    $total_registros = $stmt_total->fetch(PDO::FETCH_ASSOC)['total'];
-    $total_paginas = ceil($total_registros / $registros_por_pagina);
+$total_registros = (int)($resumen_filtro['total'] ?? 0);
+$total_monto_filtrado = (float)($resumen_filtro['suma_monto'] ?? 0);
+$total_paginas = max(1, (int)ceil($total_registros / $registros_por_pagina));
 
-    // CONSULTA PRINCIPAL
-    $sql_pagos = "SELECT pagos.*, clientes.nombre, clientes.apellido, cancha.tipo_cancha 
-                  FROM pagos 
-                  JOIN reservas ON pagos.reservas_idreservas = reservas.idreservas 
-                  JOIN clientes ON reservas.clientes_idclientes = clientes.idclientes 
-                  JOIN cancha ON reservas.cancha_idcancha = cancha.idcancha 
-                  $where ORDER BY pagos.idpagos DESC LIMIT $registros_por_pagina OFFSET $offset";
-    
-    $stmt_pagos = $conexion->prepare($sql_pagos);
-    $stmt_pagos->execute($params);
-    $resultado_pagos = $stmt_pagos->fetchAll(PDO::FETCH_ASSOC);
+// CONSULTA PRINCIPAL
+$sql_pagos = "SELECT pagos.*, clientes.nombre, clientes.apellido, cancha.tipo_cancha
+              FROM pagos
+              INNER JOIN reservas ON pagos.reservas_idreservas = reservas.idreservas
+              INNER JOIN clientes ON reservas.clientes_idclientes = clientes.idclientes
+              INNER JOIN cancha ON reservas.cancha_idcancha = cancha.idcancha
+              $where ORDER BY pagos.idpagos DESC LIMIT $registros_por_pagina OFFSET $offset";
+
+$stmt_pagos = $conexion->prepare($sql_pagos);
+$stmt_pagos->execute($params);
+$resultado_pagos = $stmt_pagos->fetchAll(PDO::FETCH_ASSOC);
+
+$queryExport = http_build_query([
+    'buscar'   => $busqueda,
+    'f_estado' => $f_estado,
+    'f_metodo' => $f_metodo,
+    'f_desde'  => $sql_desde,
+    'f_hasta'  => $sql_hasta,
+    'rapido'   => $rapido_activo
+]);
+
+$es_filtro_por_defecto = (
+    $busqueda === '' &&
+    $f_estado === 'Completado' &&
+    $f_metodo === 'Todos' &&
+    $rapido_activo === 'hoy' &&
+    $f_desde === $hoy_str &&
+    $f_hasta === $hoy_str
+);
 ?>
 
 <!DOCTYPE html>
@@ -72,7 +155,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Pagos - Planeta de Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_pagos.css?v=18">
+    <link rel="stylesheet" href="../css/estilos_pagos.css?v=23">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body> 
@@ -105,7 +188,6 @@
         
         <div class="card-blanca">
             
-            <!-- TÍTULO Y LOGO ALINEADOS -->
             <div class="header-pagos">
                 <img src="../img/flujo-de-efectivo.png" alt="Foto Pagos" class="img-cuadro-pagos">
                 <h2>SECCION DE PAGOS</h2>
@@ -163,13 +245,11 @@
                     </div>
                 </div>
 
-                <!-- SECCIÓN ALIAS Y BOTÓN QR -->
                 <div id="seccion_alias" class="alias-caja">
                     <p><strong>ALIAS:</strong> planeta.futbol.padel</p>
                     <button type="button" id="btn-abrir-qr" class="btn-qr-modal">VER CÓDIGO QR</button>
                 </div>
 
-                <!-- VENTANA MODAL DEL QR (Con API QR dinámica) -->
                 <div id="modal-qr" class="modal-overlay oculto">
                     <div class="modal-contenido">
                         <span id="btn-cerrar-qr" class="modal-cerrar">&times;</span>
@@ -194,26 +274,26 @@
             <h2 class="titulo-centrado">HISTORIAL DE TODOS LOS PAGOS</h2>
             
             <form action="pagos.php" method="GET" id="formFiltros">
+                <input type="hidden" name="rapido" id="input-rapido-pagos" value="<?= htmlspecialchars($rapido_activo) ?>">
                 
                 <div class="herramientas-tabla">
-                    <a href="../php/exportar_excel_pagos.php" class="btn-exportar btn-excel">EXCEL</a>
+                    <a href="../php/exportar_excel_pagos.php?<?= htmlspecialchars($queryExport) ?>" id="btn-excel-pagos" class="btn-exportar btn-excel">EXCEL</a>
                     <input type="text" name="buscar" id="buscarPago" class="buscador-moderno" placeholder="Buscar por nombre del cliente..." value="<?php echo htmlspecialchars($busqueda); ?>">
-                    <a href="../php/exportar_pdf_pagos.php" class="btn-exportar btn-pdf">PDF</a>
+                    <a href="../php/exportar_pdf_pagos.php?<?= htmlspecialchars($queryExport) ?>" id="btn-pdf-pagos" class="btn-exportar btn-pdf">PDF</a>
                 </div>
 
                 <div class="barra-filtros">
                     <div class="grupo-filtro">
                         <label>Estado del Pago:</label>
-                        <select name="f_estado" onchange="document.getElementById('formFiltros').submit();">
+                        <select name="f_estado" id="filtro-estado-pago" onchange="document.getElementById('formFiltros').submit();">
                             <option value="Completado" <?php echo ($f_estado == 'Completado') ? 'selected' : ''; ?>>Completados</option>
                             <option value="Anulado" <?php echo ($f_estado == 'Anulado') ? 'selected' : ''; ?>>Anulados</option>
-                            <option value="Todos" <?php echo ($f_estado == 'Todos') ? 'selected' : ''; ?>>Todos</option>
                         </select>
                     </div>
 
                     <div class="grupo-filtro">
                         <label>Método:</label>
-                        <select name="f_metodo" onchange="document.getElementById('formFiltros').submit();">
+                        <select name="f_metodo" id="filtro-metodo-pago" onchange="document.getElementById('formFiltros').submit();">
                             <option value="Todos" <?php echo ($f_metodo == 'Todos') ? 'selected' : ''; ?>>Todos</option>
                             <option value="Efectivo" <?php echo ($f_metodo == 'Efectivo') ? 'selected' : ''; ?>>Efectivo</option>
                             <option value="Transferencia" <?php echo ($f_metodo == 'Transferencia') ? 'selected' : ''; ?>>Transferencia</option>
@@ -221,18 +301,42 @@
                     </div>
 
                     <div class="grupo-filtro">
-                        <label>Fecha de Pago:</label>
-                        <input type="date" name="f_fecha" value="<?php echo htmlspecialchars($f_fecha); ?>" onchange="document.getElementById('formFiltros').submit();">
+                        <label>Desde:</label>
+                        <input type="date" id="input-fecha-desde" name="f_desde" value="<?php echo htmlspecialchars($f_desde); ?>">
                     </div>
 
-                    <?php if($busqueda !== '' || $f_estado !== 'Completado' || $f_metodo !== 'Todos' || $f_fecha !== ''): ?>
+                    <div class="grupo-filtro">
+                        <label>Hasta:</label>
+                        <input type="date" id="input-fecha-hasta" name="f_hasta" value="<?php echo htmlspecialchars($f_hasta); ?>">
+                    </div>
+
+                    <?php if(!$es_filtro_por_defecto): ?>
                         <div class="grupo-botones-filtro">
                              <a href="pagos.php" class="btn-limpiar"><i class="fas fa-times"></i> Limpiar</a>
                         </div>
                     <?php endif; ?>
                 </div>
 
+                <div class="barra-periodo-rapido">
+                    <div class="periodo-rapido-label">
+                        <i class="far fa-calendar-alt"></i>
+                        <span>Período rápido:</span>
+                    </div>
+
+                    <div class="botones-rapidos">
+                        <a href="pagos.php?rapido=hoy&f_estado=<?= urlencode($f_estado) ?>&f_metodo=<?= urlencode($f_metodo) ?>" class="btn-rapido <?= ($rapido_activo === 'hoy') ? 'activo' : '' ?>">Hoy</a>
+                        <a href="pagos.php?rapido=semana&f_estado=<?= urlencode($f_estado) ?>&f_metodo=<?= urlencode($f_metodo) ?>" class="btn-rapido <?= ($rapido_activo === 'semana') ? 'activo' : '' ?>">Esta Semana</a>
+                        <a href="pagos.php?rapido=mes&f_estado=<?= urlencode($f_estado) ?>&f_metodo=<?= urlencode($f_metodo) ?>" class="btn-rapido <?= ($rapido_activo === 'mes') ? 'activo' : '' ?>">Este Mes</a>
+                        <button type="button" id="btn-rapido-personalizado-pagos" class="btn-rapido <?= ($rapido_activo === 'personalizado') ? 'activo' : '' ?>">Personalizado</button>
+                    </div>
+                </div>
+
             </form>
+
+            <div class="resumen-caja-pagos">
+                <span>Movimientos encontrados: <strong><?= $total_registros ?></strong></span>
+                <span>Total del filtro: <strong>$<?= number_format($total_monto_filtrado, 2, ',', '.') ?></strong></span>
+            </div>
 
             <div class="table-responsive-wrapper">
                 <table class="tabla-moderna">
@@ -286,7 +390,7 @@
             <?php if($total_paginas > 1): ?>
                 <div class="paginacion-wrapper">
                     <?php
-                        $url_busqueda = "&buscar=".urlencode($busqueda)."&f_estado=".urlencode($f_estado)."&f_metodo=".urlencode($f_metodo)."&f_fecha=".urlencode($f_fecha);
+                        $url_busqueda = "&buscar=".urlencode($busqueda)."&f_estado=".urlencode($f_estado)."&f_metodo=".urlencode($f_metodo)."&f_desde=".urlencode($sql_desde)."&f_hasta=".urlencode($sql_hasta)."&rapido=".urlencode($rapido_activo);
                         if($pagina_actual > 1):
                     ?>
                         <a href="?pagina=<?php echo $pagina_actual - 1; ?><?php echo $url_busqueda; ?>" class="btn-pag">&laquo; Anterior</a>
@@ -303,11 +407,12 @@
             <?php endif; ?>
 
         </div>
-    </div>
+    </div> 
 
     <script src="../js/menu_desplegable.js"></script>
     <script src="../js/calculos_pagos.js?v=1"></script>
     <script src="../js/alerta_cliente.js"></script>
     <script src="../js/modal_qr.js"></script>
+    <script src="../js/filtros_pagos.js"></script>
 </body>
 </html>
