@@ -472,6 +472,7 @@ input[type="text"].buscador-moderno:focus {
     text-align: center;
     border-bottom: 1px solid #ccc;
     vertical-align: middle;
+    color: #000000;
 }
 
 .tabla-vacia-msj {
@@ -479,7 +480,12 @@ input[type="text"].buscador-moderno:focus {
 }
 
 .tr-anulado {
-    opacity: 0.6;
+    opacity: 1;
+    color: #000000;
+}
+
+.tr-anulado td {
+    color: #000000;
 }
 
 .estado-columna {
@@ -487,11 +493,11 @@ input[type="text"].buscador-moderno:focus {
 }
 
 .estado-anulado {
-    color: #dc3545;
+    color: #dc3545 !important;
 }
 
 .estado-completado {
-    color: #28a745;
+    color: #28a745 !important;
 }
 
 .acciones-flex {
