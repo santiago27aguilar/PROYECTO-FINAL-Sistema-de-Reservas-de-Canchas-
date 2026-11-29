@@ -9,7 +9,7 @@
     $rol_usuario = $_SESSION['usuario_rol'];
     
     // CAPTURAR FILTROS
-    $busqueda = isset($_GET['buscar']) ? $_GET['buscar'] : '';
+    $busqueda = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
     $f_estado = isset($_GET['f_estado']) ? $_GET['f_estado'] : 'Activo'; 
     
     // ARMAR LA CONDICIÓN DEL ESTADO
@@ -41,6 +41,12 @@
     $stmt_clientes->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
     $stmt_clientes->execute();
     $resultado_clientes = $stmt_clientes->fetchAll(PDO::FETCH_ASSOC);
+
+    // PARÁMETROS PARA EXPORTAR EXCEL Y PDF SEGÚN FILTRO ACTIVO
+    $queryExport = http_build_query([
+        'buscar'   => $busqueda,
+        'f_estado' => $f_estado
+    ]);
 ?>
 
 <!DOCTYPE html>
@@ -125,9 +131,6 @@
                     </div>
                     <button type="submit" class="btn-guardar btn-full align-self-end">GUARDAR CLIENTE</button>
                 </div>
-
-                <!--<span class="asterisco">*</span>-->
-
             </form>
         </div>
 
@@ -135,9 +138,9 @@
             
             <!-- TÍTULO Y BOTONES DE EXPORTAR EN LA MISMA LÍNEA -->
             <div class="header-lista">
-                <a href="../php/exportar_excel_inicio.php" class="btn-exportar btn-excel">EXCEL</a>
+                <a href="../php/exportar_excel_inicio.php?<?= htmlspecialchars($queryExport) ?>" id="btn-excel-inicio" class="btn-exportar btn-excel">EXCEL</a>
                 <h2>LISTADO DE LOS CLIENTES</h2>
-                <a href="../php/exportar_pdf_inicio.php" class="btn-exportar btn-pdf">PDF</a>
+                <a href="../php/exportar_pdf_inicio.php?<?= htmlspecialchars($queryExport) ?>" id="btn-pdf-inicio" class="btn-exportar btn-pdf">PDF</a>
             </div>
             
             <form action="inicio.php" method="GET" id="formFiltros">
@@ -147,15 +150,14 @@
                     
                     <div class="grupo-filtro filtro-largo">
                         <label>Buscar Cliente:</label>
-                        <input type="text" name="buscar" placeholder="Buscar por DNI, Nombre o Apellido..." value="<?php echo htmlspecialchars($busqueda); ?>" autocomplete="off">
+                        <input type="text" name="buscar" id="buscarCliente" placeholder="Buscar por DNI, Nombre o Apellido..." value="<?php echo htmlspecialchars($busqueda); ?>" autocomplete="off">
                     </div>
 
                     <div class="grupo-filtro">
                         <label>Estado del Cliente:</label>
-                        <select name="f_estado" onchange="document.getElementById('formFiltros').submit();">
+                        <select name="f_estado" id="filtro-estado-cliente" onchange="document.getElementById('formFiltros').submit();">
                             <option value="Activo" <?php echo ($f_estado == 'Activo') ? 'selected' : ''; ?>>Solo Activos</option>
                             <option value="Inactivo" <?php echo ($f_estado == 'Inactivo') ? 'selected' : ''; ?>>Suspendidos</option>
-                            <option value="Todos" <?php echo ($f_estado == 'Todos') ? 'selected' : ''; ?>>Todos los estados</option>
                         </select>
                     </div>
                     
@@ -237,6 +239,6 @@
     
     <script src="../js/menu_desplegable.js"></script>
     <script src="../js/alerta_cliente.js"></script>
-    <script src="../js/buscador_inicio.js"></script>
+    <script src="../js/filtro_inicio.js"></script>
 </body>
 </html>
