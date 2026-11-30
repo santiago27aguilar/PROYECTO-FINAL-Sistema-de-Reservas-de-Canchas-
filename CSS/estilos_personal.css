@@ -335,6 +335,11 @@ input[type="text"].buscador-moderno:focus {
 
 .btn-limpiar i { margin-right: 8px; }
 
+/* EN ESCRITORIO: SIN BARRA EXTRA */
+.aviso-scroll-movil {
+    display: none;
+}
+
 .table-responsive-wrapper { 
     width: 100%; 
     overflow-x: auto; 
@@ -352,6 +357,7 @@ input[type="text"].buscador-moderno:focus {
     color: white;
     padding: 16px;
     text-align: left;
+    white-space: nowrap;
 }
 
 .tabla-moderna td { 
@@ -359,6 +365,11 @@ input[type="text"].buscador-moderno:focus {
     text-align: left; 
     border-bottom: 1px solid #eee; 
     color: #444;
+    white-space: nowrap;
+}
+
+.tabla-moderna td.texto-centrado {
+    text-align: center;
 }
 
 .acciones-flex { 
@@ -382,11 +393,12 @@ input[type="text"].buscador-moderno:focus {
     font-size: 13px;
     font-weight: 600;  
     transition: all 0.5s ease;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 5px;
     border: none;
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .btn-editar:hover { background-color: #1e6492; }
@@ -400,9 +412,10 @@ input[type="text"].buscador-moderno:focus {
     font-size: 13px;
     font-weight: 600; 
     transition: all 0.5s ease;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 5px;
+    white-space: nowrap;
 }
 
 .btn-eliminar:hover { 
@@ -420,8 +433,13 @@ input[type="text"].buscador-moderno:focus {
     font-weight: bold;
 }
 
+/* PAGINACIÓN SEPARADA Y CENTRADA */
 .paginacion-wrapper { 
-    text-align: center; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 25px; 
     padding-bottom: 20px; 
 }
@@ -429,7 +447,7 @@ input[type="text"].buscador-moderno:focus {
 .btn-pag { 
     display: inline-block; 
     padding: 8px 14px; 
-    margin: 0 4px; 
+    margin: 0; 
     background-color: #f1f1f1; 
     color: #000000; 
     text-decoration: none; 
@@ -604,7 +622,8 @@ input[type="text"].buscador-moderno:focus {
     }
     
     input[type="text"].buscador-moderno { 
-        max-width: 100%; width: 100%; 
+        max-width: 100%; 
+        width: 100%; 
     }
 
     .barra-filtros {
@@ -612,11 +631,60 @@ input[type="text"].buscador-moderno:focus {
         align-items: stretch;
     }
 
-    .grupo-filtro { flex-direction: column; align-items: flex-start; width: 100%; gap: 5px; margin-bottom: 10px; }
-    .grupo-filtro select, .btn-limpiar { width: 100%; }
+    .grupo-filtro { 
+        flex-direction: column; 
+        align-items: flex-start; 
+        width: 100%; 
+        gap: 5px; 
+        margin-bottom: 10px; 
+    }
+
+    .grupo-filtro select, .btn-limpiar { 
+        width: 100%; 
+    }
 
     .grupo-botones-filtro {
         margin-top: 10px;
+    }
+
+    /* SOLO EN CELULAR: AVISO + BARRA HORIZONTAL SIEMPRE VISIBLE */
+    .aviso-scroll-movil {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: #f4f2f8;
+        color: #2b1b54;
+        border: 1px solid #dcd5ec;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .table-responsive-wrapper {
+        overflow-x: scroll !important;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 0 0 6px 6px;
+        border: 1px solid #dcd5ec;
+        background-color: #ffffff;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar {
+        -webkit-appearance: none;
+        height: 10px;
+        display: block !important;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar-track {
+        background: #eceaf4;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar-thumb {
+        background-color: #2b1b54;
+        border-radius: 6px;
+        border: 2px solid #eceaf4;
     }
 }
 
@@ -637,21 +705,5 @@ input[type="text"].buscador-moderno:focus {
 
     .btn-full {
         width: 100%;
-    }
-
-    .tabla-moderna th, .tabla-moderna td {
-        padding: 12px 10px;
-        font-size: 14px;
-    }
-    
-    .acciones-flex {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    
-    .btn-editar, .btn-eliminar {
-        width: 100%;
-        text-align: center;
-        justify-content: center;
     }
 }
