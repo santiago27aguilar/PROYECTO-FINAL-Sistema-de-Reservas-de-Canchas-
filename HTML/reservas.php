@@ -94,7 +94,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestion de Reservas - Planeta Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_reservas.css?v=10">
+    <link rel="stylesheet" href="../css/estilos_reservas.css?v=11">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -147,7 +147,7 @@
         <?php endif; ?>
         <?php if (isset($_GET['error']) && $_GET['error'] === 'tiene_pago'): ?>
             <div class="alerta alerta-error">
-                <strong>Error:</strong> Esta reserva ya tiene un pago realizado. Debes ir a la sección de "Pagos", eliminar el registro correspondiente y luego intentar borrar la reserva nuevamente.
+                <strong>Error:</strong> Esta reserva ya tiene un pago registrado y no puede eliminarse.
             </div>
         <?php endif; ?>
         
@@ -259,6 +259,10 @@
                     </div>
                 </div>
             </form>
+
+            <div class="aviso-scroll-movil">
+                <i class="fas fa-arrows-alt-h"></i> Deslizá la tabla para ver más columnas
+            </div>
             
             <div class="table-responsive-wrapper" id="tablaReservasWrapper">
                 <table class="tabla-moderna">
@@ -300,7 +304,8 @@
                                 $nombreCompleto = $fila['nombre'] . " " . $fila['apellido'];
                                 
                                 $estado_texto = isset($fila['estado']) ? $fila['estado'] : 'Pendiente';
-                                $clase_estado = 'estado-' . strtolower($estado_texto);
+                                $estado_lower = strtolower(trim($estado_texto));
+                                $clase_estado = 'estado-' . $estado_lower;
                         ?>
                         <tr>
                             <td><?php echo htmlspecialchars($nombreCompleto); ?></td>
@@ -319,18 +324,20 @@
                                 <div class="acciones-flex">
                                     <?php if (in_array(strtolower($rol_usuario), ['admin', 'administrador', 'duenio', 'dueño'])): ?>
                                         
-                                        <?php if(strtolower($estado_texto) == 'pendiente'): ?>
+                                        <?php if($estado_lower === 'pendiente'): ?>
                                             <a href="../php/cambiar_estado_reserva.php?id=<?php echo $fila['idreservas']; ?>&accion=confirmar" class="btn-confirmar">Confirmar Seña</a>
-                                            <a href="../php/cambiar_estado_reserva.php?id=<?php echo $fila['idreservas']; ?>&accion=cancelar" class="btn-cancelar">Cancelar</a>
+                                            <a href="../php/cambiar_estado_reserva.php?id=<?php echo $fila['idreservas']; ?>&accion=cancelar" class="btn-cancelar" onclick="return confirm('¿Deseas cancelar esta reserva?')">Cancelar</a>
                                         
-                                        <?php elseif(strtolower($estado_texto) == 'confirmado'): ?>
+                                        <?php elseif($estado_lower === 'confirmado'): ?>
                                             <a href="pagos.php?reserva_id=<?php echo $fila['idreservas']; ?>" class="btn-cobrar">Cobrar Monto</a>
+                                            <a href="../php/cambiar_estado_reserva.php?id=<?php echo $fila['idreservas']; ?>&accion=cancelar" class="btn-cancelar" onclick="return confirm('¿Deseas cancelar esta reserva confirmada?')">Cancelar</a>
                                         
-                                        <?php elseif(strtolower($estado_texto) == 'pagado'): ?>
+                                        <?php elseif($estado_lower === 'pagado'): ?>
                                             <span class="texto-pagado">Finalizado</span>
-                                        <?php endif; ?>
 
-                                        <a href="../php/eliminar_reserva.php?id=<?php echo $fila['idreservas']; ?>" class="btn-borrar" onclick="return confirm('¿Deseas eliminar definitivamente esta reserva?')">Borrar</a>
+                                        <?php elseif($estado_lower === 'cancelado'): ?>
+                                            <span class="texto-cancelado">Cancelado</span>
+                                        <?php endif; ?>
                                     
                                     <?php else: ?>
                                         <span class="sin-permisos">Sin Permisos</span>
@@ -341,11 +348,6 @@
                         <?php } ?>
                     </tbody>
                 </table>
-            </div>
-
-            <!-- BARRA DE DESPLAZAMIENTO HORIZONTAL PERMANENTE -->
-            <div class="scroll-custom-track" id="scrollTrackReservas">
-                <div class="scroll-custom-thumb" id="scrollThumbReservas"></div>
             </div>
 
             <?php if($total_paginas > 1): ?>
