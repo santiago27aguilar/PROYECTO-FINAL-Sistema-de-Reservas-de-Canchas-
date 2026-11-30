@@ -27,14 +27,14 @@
     $offset = ($pagina_actual - 1) * $registros_por_pagina;
 
     // Calcular el total APLICANDO LOS FILTROS
-    $sql_total = "SELECT COUNT(*) as total FROM clientes WHERE (dni LIKE :busqueda OR nombre LIKE :busqueda OR apellido LIKE :busqueda) $where_estado";
+    $sql_total = "SELECT COUNT(*) as total FROM clientes WHERE (dni LIKE :busqueda OR nombre LIKE :busqueda OR apellido LIKE :busqueda OR correo LIKE :busqueda) $where_estado";
     $stmt_total = $conexion->prepare($sql_total);
     $stmt_total->execute([':busqueda' => "%$busqueda%"]);
     $total_registros = $stmt_total->fetch(PDO::FETCH_ASSOC)['total'];
     $total_paginas = ceil($total_registros / $registros_por_pagina);
 
     // CONSULTA PRINCIPAL UNIFICADA
-    $sql_clientes = "SELECT * FROM clientes WHERE (dni LIKE :busqueda OR nombre LIKE :busqueda OR apellido LIKE :busqueda) $where_estado LIMIT :limite OFFSET :offset";
+    $sql_clientes = "SELECT * FROM clientes WHERE (dni LIKE :busqueda OR nombre LIKE :busqueda OR apellido LIKE :busqueda OR correo LIKE :busqueda) $where_estado LIMIT :limite OFFSET :offset";
     $stmt_clientes = $conexion->prepare($sql_clientes);
     $stmt_clientes->bindValue(':busqueda', "%$busqueda%", PDO::PARAM_STR);
     $stmt_clientes->bindValue(':limite', (int)$registros_por_pagina, PDO::PARAM_INT);
@@ -150,7 +150,7 @@
                     
                     <div class="grupo-filtro filtro-largo">
                         <label>Buscar Cliente:</label>
-                        <input type="text" name="buscar" id="buscarCliente" placeholder="Buscar por DNI, Nombre o Apellido..." value="<?php echo htmlspecialchars($busqueda); ?>" autocomplete="off">
+                        <input type="text" name="buscar" id="buscarCliente" placeholder="Buscar por DNI, Nombre, Apellido o Correo..." value="<?php echo htmlspecialchars($busqueda); ?>" autocomplete="off">
                     </div>
 
                     <div class="grupo-filtro">
@@ -178,20 +178,23 @@
                             <th>Cliente</th>
                             <th>DNI</th>
                             <th>Teléfono</th>
+                            <th>Correo</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($resultado_clientes)): ?>
-                            <tr><td colspan="4" class="texto-centrado">No se encontraron clientes para este filtro.</td></tr>
+                            <tr><td colspan="5" class="texto-centrado">No se encontraron clientes para este filtro.</td></tr>
                         <?php else: ?>
                             <?php foreach ($resultado_clientes as $fila) { 
                                 $es_inactivo = (strtolower($fila['estado']) == 'inactivo');
+                                $correo_cliente = !empty($fila['correo']) ? $fila['correo'] : 'No registrado';
                             ?>
                                 <tr class="<?php echo $es_inactivo ? 'tabla-opaca' : ''; ?>">
                                     <td><?php echo htmlspecialchars($fila['nombre'] . ' ' . $fila['apellido']); ?></td>
                                     <td><strong><?php echo htmlspecialchars($fila['dni']);?></strong></td>
                                     <td><?php echo htmlspecialchars($fila['telefono']);?></td>
+                                    <td><?php echo htmlspecialchars($correo_cliente);?></td>
                                     <td>
                                         <div class="acciones-flex">
                                             <?php if(!$es_inactivo): ?>
@@ -240,5 +243,6 @@
     <script src="../js/menu_desplegable.js"></script>
     <script src="../js/alerta_cliente.js"></script>
     <script src="../js/filtro_inicio.js"></script>
+    
 </body>
 </html>
