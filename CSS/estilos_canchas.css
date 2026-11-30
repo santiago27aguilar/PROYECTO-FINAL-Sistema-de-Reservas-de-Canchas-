@@ -45,7 +45,7 @@ body {
 }
 
 .navbar .nav-links a.link-activo {
-    color: #00ff3c ; 
+    color: #00ff3c; 
     font-weight: bold;
 }
 
@@ -276,6 +276,11 @@ label {
 
 .btn-limpiar i { margin-right: 8px; }
 
+/* EN ESCRITORIO: SIN BARRA EXTRA */
+.aviso-scroll-movil {
+    display: none;
+}
+
 .table-responsive-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -295,6 +300,7 @@ label {
     text-align: center;
     font-weight: 400;
     font-size: 16px;
+    white-space: nowrap;
 }
 
 .tabla-moderna td {
@@ -302,6 +308,7 @@ label {
     text-align: center;
     border-bottom: 1px solid #ccc;
     vertical-align: middle;
+    white-space: nowrap;
 }
 
 .acciones-flex {
@@ -320,6 +327,7 @@ label {
     border-radius: 4px;
     font-size: 14px;
     transition: all 0.5s ease;
+    white-space: nowrap;
 }
 
 .btn-eliminar:hover {
@@ -379,7 +387,6 @@ label {
         background-color: #000000;
         gap: 15px;
         z-index: 1000; 
-        
         max-height: 0;
         padding: 0;
         opacity: 0;
@@ -415,6 +422,11 @@ label {
         margin: 10px auto 0 auto; 
     }
 
+    .card-blanca {
+        padding: 25px 18px;
+        margin-bottom: 30px;
+    }
+
     .header-titulo-cancha {
         flex-direction: column;
         gap: 10px;
@@ -435,10 +447,59 @@ label {
         align-items: stretch;
     }
 
-    .grupo-filtro { flex-direction: column; align-items: flex-start; width: 100%; gap: 5px; margin-bottom: 10px; }
-    .grupo-filtro select, .btn-limpiar { width: 100%; }
+    .grupo-filtro { 
+        flex-direction: column; 
+        align-items: flex-start; 
+        width: 100%; 
+        gap: 5px; 
+        margin-bottom: 10px; 
+    }
+
+    .grupo-filtro select, .btn-limpiar { 
+        width: 100%; 
+    }
 
     .grupo-botones-filtro {
         margin-top: 10px;
+    }
+
+    /* SOLO EN CELULAR: AVISO + BARRA HORIZONTAL SIEMPRE VISIBLE */
+    .aviso-scroll-movil {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: #f4f2f8;
+        color: #2b1b54;
+        border: 1px solid #dcd5ec;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .table-responsive-wrapper {
+        overflow-x: scroll !important;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 0 0 6px 6px;
+        border: 1px solid #dcd5ec;
+        background-color: #ffffff;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar {
+        -webkit-appearance: none;
+        height: 10px;
+        display: block !important;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar-track {
+        background: #eceaf4;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar-thumb {
+        background-color: #2b1b54;
+        border-radius: 6px;
+        border: 2px solid #eceaf4;
     }
 }
