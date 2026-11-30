@@ -417,8 +417,13 @@ input[type="text"].buscador-moderno:focus {
     color: #222;
 }
 
+/* PAGINACIÓN SEPARADA Y CENTRADA */
 .paginacion-wrapper {
-    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 25px;
     padding-bottom: 20px;
 }
@@ -426,7 +431,7 @@ input[type="text"].buscador-moderno:focus {
 .btn-pag {
     display: inline-block;
     padding: 8px 14px;
-    margin: 0 4px;
+    margin: 0;
     background-color: #f1f1f1;
     color: #333;
     text-decoration: none;
@@ -446,9 +451,14 @@ input[type="text"].buscador-moderno:focus {
     border-color: #28a745;
 }
 
+/* EN ESCRITORIO: TABLA AJUSTADA AL CONTENEDOR SIN BARRA HORIZONTAL */
+.aviso-scroll-movil {
+    display: none;
+}
+
 .table-responsive-wrapper {
     width: 100%;
-    overflow-x: auto;
+    overflow-x: visible;
     border-radius: 6px;
 }
 
@@ -456,23 +466,27 @@ input[type="text"].buscador-moderno:focus {
     width: 100%;
     border-collapse: collapse;
     background-color: #ffffff;
+    border-radius: 6px;
+    overflow: hidden;
 }
 
 .tabla-moderna thead th {
     background-color: #2b1b54;
     color: white;
-    padding: 18px;
+    padding: 16px 8px;
     text-align: center;
     font-weight: bold;
-    font-size: 16px;
+    font-size: 15px;
 }
 
 .tabla-moderna td {
-    padding: 15px;
+    padding: 14px 8px;
     text-align: center;
     border-bottom: 1px solid #ccc;
     vertical-align: middle;
     color: #000000;
+    font-size: 14.5px;
+    white-space: normal;
 }
 
 .tabla-vacia-msj {
@@ -504,18 +518,19 @@ input[type="text"].buscador-moderno:focus {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 .btn-eliminar {
     background-color: #ff9800;
     color: white;
-    padding: 8px 13px;
+    padding: 7px 11px;
     text-decoration: none;
     border-radius: 4px;
     font-weight: bold;
     font-size: 13px;
     transition: all 0.5s ease;
+    white-space: nowrap;
 }
 
 .btn-eliminar:hover {
@@ -738,5 +753,56 @@ input[type="text"].buscador-moderno:focus {
     .btn-rapido {
         text-align: center;
         width: 100%;
+    }
+
+    /* SOLO EN CELULAR: AVISO + BARRA HORIZONTAL SIEMPRE VISIBLE */
+    .aviso-scroll-movil {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: #f4f2f8;
+        color: #2b1b54;
+        border: 1px solid #dcd5ec;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .table-responsive-wrapper {
+        overflow-x: scroll !important;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 0 0 6px 6px;
+        border: 1px solid #dcd5ec;
+        background-color: #ffffff;
+    }
+
+    .tabla-moderna {
+        border-radius: 0;
+        overflow: visible;
+    }
+
+    .tabla-moderna thead th,
+    .tabla-moderna td {
+        padding: 14px 12px;
+        white-space: nowrap;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar {
+        -webkit-appearance: none;
+        height: 10px;
+        display: block !important;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar-track {
+        background: #eceaf4;
+    }
+
+    .table-responsive-wrapper::-webkit-scrollbar-thumb {
+        background-color: #2b1b54;
+        border-radius: 6px;
+        border: 2px solid #eceaf4;
     }
 }
