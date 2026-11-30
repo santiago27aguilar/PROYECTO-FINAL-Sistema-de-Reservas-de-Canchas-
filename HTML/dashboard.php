@@ -61,11 +61,12 @@ try {
     $dtInicio = $fechaInicio . ' 00:00:00';
     $dtFin = $fechaFin . ' 23:59:59';
 
-    // A) Ganancias filtradas por rango
+    // A) Ganancias filtradas por rango (excluyendo pagos anulados)
     $stmtGanancias = $conexion->prepare("
         SELECT COALESCE(SUM(monto), 0) AS total
         FROM pagos
         WHERE fecha_pago BETWEEN ? AND ?
+          AND LOWER(COALESCE(estado, 'completado')) <> 'anulado'
     ");
     $stmtGanancias->execute([$dtInicio, $dtFin]);
     $recaudadoPeriodo = (float)($stmtGanancias->fetch(PDO::FETCH_ASSOC)['total'] ?? 0);
@@ -80,7 +81,7 @@ try {
     $stmtTurnos->execute([$dtInicio, $dtFin]);
     $turnosPeriodo = (int)($stmtTurnos->fetch(PDO::FETCH_ASSOC)['total'] ?? 0);
 
-    // C) Ticket promedio del rango
+    // C) Promedio por turno del rango
     $ticketPromedio = ($turnosPeriodo > 0) ? ($recaudadoPeriodo / $turnosPeriodo) : 0;
 
     // D) Día más solicitado en el rango
@@ -305,7 +306,7 @@ try {
         <div class="card-blanca card-dashboard borde-verde">
             <div class="icono-dash texto-verde"><i class="fas fa-receipt"></i></div>
             <div class="info-dash">
-                <span class="titulo-dash" id="titulo-tarjeta-promedio">TICKET PROMEDIO</span>
+                <span class="titulo-dash" id="titulo-tarjeta-promedio">PROMEDIOS POR TURNO</span>
                 <span class="valor-dash" id="val-promedio">$<?= number_format($ticketPromedio, 0, ',', '.') ?></span>
             </div>
         </div>
