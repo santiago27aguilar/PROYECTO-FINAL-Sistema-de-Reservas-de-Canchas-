@@ -1,40 +1,166 @@
 <?php
-session_start();
-if (!isset($_SESSION['usuario_rol']) || !in_array(strtolower($_SESSION['usuario_rol']), ['duenio', 'dueño'])) {
-    exit("Acceso denegado");
+require_once '../vendor/autoload.php';
+require_once 'conexion.php';
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+
+$busqueda = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
+
+// 1. Crear el libro y configurar la hoja activa
+$spreadsheet = new Spreadsheet();
+$sheet = $spreadsheet->getActiveSheet();
+$sheet->setTitle('Listado de Clientes');
+
+// 2. Título principal combinado (Columnas A hasta E)
+$sheet->mergeCells('A1:E1');
+$sheet->setCellValue('A1', 'LISTADO DE CLIENTES REGISTRADOS - PLANETA FÚTBOL / PÁDEL');
+$sheet->getStyle('A1')->applyFromArray([
+    'font' => [
+        'bold' => true,
+        'size' => 14,
+        'color' => ['rgb' => 'FFFFFF']
+    ],
+    'fill' => [
+        'fillType' => Fill::FILL_SOLID,
+        'startColor' => ['rgb' => '2B1B54']
+    ],
+    'alignment' => [
+        'horizontal' => Alignment::HORIZONTAL_CENTER,
+        'vertical' => Alignment::VERTICAL_CENTER
+    ]
+]);
+$sheet->getRowDimension(1)->setRowHeight(32);
+
+// Subtítulo centrado y con letra derecha
+$subtitulo = 'Generado el: ' . date('d/m/Y H:i');
+if ($busqueda !== '') {
+    $subtitulo .= '  |  Filtro aplicado: "' . $busqueda . '"';
 }
 
-include 'conexion.php';
-include 'estilos_excel.php';
+$sheet->mergeCells('A2:E2');
+$sheet->setCellValue('A2', $subtitulo);
+$sheet->getStyle('A2')->applyFromArray([
+    'font' => [
+        'italic' => false,
+        'size' => 10,
+        'color' => ['rgb' => '555555']
+    ],
+    'alignment' => [
+        'horizontal' => Alignment::HORIZONTAL_CENTER,
+        'vertical' => Alignment::VERTICAL_CENTER
+    ]
+]);
+$sheet->getRowDimension(2)->setRowHeight(20);
 
-$busqueda = isset($_GET['buscar']) ? $_GET['buscar'] : '';
+// 3. Cabeceras de la tabla (Fila 4)
+$cabeceras = ['Nombre', 'Apellido', 'DNI', 'Teléfono', 'Correo'];
+$sheet->fromArray($cabeceras, null, 'A4');
 
-header("Content-Type: application/vnd.ms-excel; charset=utf-8");
-header("Content-Disposition: attachment; filename=Reporte_Personal_" . date('Y-m-d') . ".xls");
+$sheet->getStyle('A4:E4')->applyFromArray([
+    'font' => [
+        'bold' => true,
+        'size' => 11,
+        'color' => ['rgb' => 'FFFFFF']
+    ],
+    'fill' => [
+        'fillType' => Fill::FILL_SOLID,
+        'startColor' => ['rgb' => '2B1B54']
+    ],
+    'alignment' => [
+        'horizontal' => Alignment::HORIZONTAL_CENTER,
+        'vertical' => Alignment::VERTICAL_CENTER
+    ],
+    'borders' => [
+        'allBorders' => [
+            'borderStyle' => Border::BORDER_THIN,
+            'color' => ['rgb' => '000000']
+        ]
+    ]
+]);
+$sheet->getRowDimension(4)->setRowHeight(24);
 
-echo $bom . $estilo_unico;
-?>
-<table border="1">
-    <tr><th colspan="4" class="titulo-principal">REPORTE DE PERSONAL REGISTRADO</th></tr>
-    <tr>
-        <th class="cabecera-tabla">Usuario</th>
-        <th class="cabecera-tabla">Rol</th>
-        <th class="cabecera-tabla">Correo</th>
-        <th class="cabecera-tabla">Estado</th>
-    </tr>
-    <?php
-    $sql = "SELECT nombre, rol, correo, estado FROM usuario 
-            WHERE nombre LIKE :busqueda OR correo LIKE :busqueda OR rol LIKE :busqueda 
-            ORDER BY idusuario ASC";
-    $stmt = $conexion->prepare($sql);
-    $stmt->execute([':busqueda' => "%$busqueda%"]);
-    
-    while ($p = $stmt->fetch(PDO::FETCH_ASSOC)) { ?>
-    <tr>
-        <td class="celda-datos"><?php echo htmlspecialchars($p['nombre']); ?></td>
-        <td class="celda-datos"><?php echo htmlspecialchars($p['rol']); ?></td>
-        <td class="celda-datos"><?php echo htmlspecialchars($p['correo']); ?></td>
-        <td class="celda-datos"><?php echo htmlspecialchars($p['estado']); ?></td>
-    </tr>
-    <?php } ?>
-</table>
+// 4. Consulta SQL y carga de filas (a partir de la fila 5)
+$sql = "SELECT nombre, apellido, dni, telefono, correo FROM clientes 
+        WHERE dni LIKE :busqueda OR nombre LIKE :busqueda OR apellido LIKE :busqueda
+        ORDER BY apellido ASC, nombre ASC";
+$stmt = $conexion->prepare($sql);
+$stmt->execute([':busqueda' => "%$busqueda%"]);
+
+$fila = 5;
+$totalClientes = 0;
+
+while ($c = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $sheet->setCellValue('A' . $fila, $c['nombre']);
+    $sheet->setCellValue('B' . $fila, $c['apellido']);
+    // Se guardan explícitamente como texto para evitar notación científica en teléfonos o DNIs
+    $sheet->setCellValueExplicit('C' . $fila, (string)$c['dni'], DataType::TYPE_STRING);
+    $sheet->setCellValueExplicit('D' . $fila, (string)$c['telefono'], DataType::TYPE_STRING);
+    $sheet->setCellValue('E' . $fila, $c['correo']);
+
+    $colorFondo = ($fila % 2 === 0) ? 'F4F2F8' : 'FFFFFF';
+
+    $sheet->getStyle("A{$fila}:E{$fila}")->applyFromArray([
+        'font' => ['name' => 'Arial', 'size' => 10],
+        'fill' => [
+            'fillType' => Fill::FILL_SOLID,
+            'startColor' => ['rgb' => $colorFondo]
+        ],
+        'alignment' => [
+            'horizontal' => Alignment::HORIZONTAL_CENTER,
+            'vertical' => Alignment::VERTICAL_CENTER
+        ],
+        'borders' => [
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
+                'color' => ['rgb' => 'CCCCCC']
+            ]
+        ]
+    ]);
+    $sheet->getRowDimension($fila)->setRowHeight(20);
+    $fila++;
+    $totalClientes++;
+}
+
+// 5. Fila de resumen al final
+if ($totalClientes > 0) {
+    $sheet->mergeCells("A{$fila}:E{$fila}");
+    $sheet->setCellValue("A{$fila}", "TOTAL DE CLIENTES LISTADOS: {$totalClientes}");
+    $sheet->getStyle("A{$fila}:E{$fila}")->applyFromArray([
+        'font' => ['bold' => true, 'size' => 11, 'color' => ['rgb' => '2B1B54']],
+        'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E5DFF2']],
+        'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        'borders' => [
+            'top' => ['borderStyle' => Border::BORDER_MEDIUM, 'color' => ['rgb' => '2B1B54']],
+            'bottom' => ['borderStyle' => Border::BORDER_DOUBLE, 'color' => ['rgb' => '2B1B54']]
+        ]
+    ]);
+    $sheet->getRowDimension($fila)->setRowHeight(24);
+} else {
+    $sheet->mergeCells('A5:E5');
+    $sheet->setCellValue('A5', 'No se encontraron clientes registrados.');
+    $sheet->getStyle('A5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+}
+
+// 6. Autoajustar el ancho de las columnas
+foreach (range('A', 'E') as $col) {
+    $sheet->getColumnDimension($col)->setAutoSize(true);
+}
+
+// 7. Limpiar buffer y descargar archivo .xlsx
+if (ob_get_length()) {
+    ob_end_clean();
+}
+
+$nombreArchivo = 'Reporte_Clientes_' . date('Y-m-d') . '.xlsx';
+header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+header('Content-Disposition: attachment; filename="' . $nombreArchivo . '"');
+header('Cache-Control: max-age=0');
+
+$writer = new Xlsx($spreadsheet);
+$writer->save('php://output');
+exit();
