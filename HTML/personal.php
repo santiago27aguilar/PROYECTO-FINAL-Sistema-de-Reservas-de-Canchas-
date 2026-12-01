@@ -71,7 +71,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión del Personal - Planeta de Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_personal.css?v=13"> 
+    <link rel="stylesheet" href="../css/estilos_personal.css?v=14"> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -165,8 +165,6 @@
                     </select>
                 </div>
             </div>
-
-            <!--<span class="asterisco">*</span>-->
             
             <button type="submit" class="btn-guardar btn-full">Registrar Empleado</button>
         </form>
@@ -174,20 +172,26 @@
 
     <div class="seccion-clientes">
         
-        <!-- EL TÍTULO SOLO Y CENTRADO ARRIBA -->
         <div class="header-lista">
             <h2>LISTADO DEL PERSONAL</h2>
         </div>
 
         <form action="personal.php" method="GET" id="formFiltros">
             
-            <!-- EXCEL - BUSCADOR - PDF (IGUAL QUE EN LA IMAGEN) -->
+            <?php
+                $query_export = http_build_query([
+                    'buscar'   => $busqueda,
+                    'f_rol'    => $f_rol,
+                    'f_estado' => $f_estado
+                ]);
+            ?>
+            <!-- EXCEL - BUSCADOR - PDF -->
             <div class="herramientas-tabla">
-                <a href="../php/exportar_excel_personal.php" class="btn-exportar btn-excel">EXCEL</a>
+                <a href="../php/exportar_excel_personal.php?<?php echo $query_export; ?>" class="btn-exportar btn-excel">EXCEL</a>
                 
                 <input type="text" name="buscar" id="buscarPersonal" class="buscador-moderno" placeholder="Buscar por usuario o correo..." value="<?php echo htmlspecialchars($busqueda); ?>" autocomplete="off">
                 
-                <a href="../php/exportar_pdf_personal.php" class="btn-exportar btn-pdf">PDF</a>
+                <a href="../php/exportar_pdf_personal.php?<?php echo $query_export; ?>" class="btn-exportar btn-pdf">PDF</a>
             </div>
 
             <!-- FILTROS SECUNDARIOS -->
@@ -205,9 +209,9 @@
                 <div class="grupo-filtro">
                     <label>Estado del Empleado:</label>
                     <select name="f_estado" onchange="document.getElementById('formFiltros').submit();">
+                        <option value="Todos" <?php echo ($f_estado == 'Todos') ? 'selected' : ''; ?>>Todos los empleados</option>
                         <option value="Activo" <?php echo ($f_estado == 'Activo') ? 'selected' : ''; ?>>Activos</option>
                         <option value="Inactivo" <?php echo ($f_estado == 'Inactivo') ? 'selected' : ''; ?>>Suspendidos</option>
-                        <option value="Todos" <?php echo ($f_estado == 'Todos') ? 'selected' : ''; ?>>Todos los estados</option>
                     </select>
                 </div>
                 
@@ -219,6 +223,10 @@
             </div>
 
         </form>
+
+        <div class="aviso-scroll-movil">
+            <i class="fas fa-arrows-alt-h"></i> Deslizá la tabla para ver más columnas
+        </div>
         
         <div class="table-responsive-wrapper">
             <table class="tabla-moderna">
@@ -232,7 +240,7 @@
                 </thead>
                 <tbody>
                     <?php if (empty($listaUsuarios)): ?>
-                        <tr><td colspan="4" style="text-align: center;">No se encontraron empleados.</td></tr>
+                        <tr><td colspan="4" class="texto-centrado">No se encontraron empleados.</td></tr>
                     <?php else: ?>
                         <?php foreach ($listaUsuarios as $usuario): 
                             $estado_actual = isset($usuario['estado']) ? $usuario['estado'] : 'Activo';
