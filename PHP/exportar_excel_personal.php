@@ -1,4 +1,14 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (!isset($_SESSION['usuario_rol']) || !in_array(strtolower($_SESSION['usuario_rol']), ['duenio', 'dueño'])) {
+    exit("Acceso denegado");
+}
+
+error_reporting(0);
+ini_set('display_errors', 0);
+
 require_once '../vendor/autoload.php';
 require_once 'conexion.php';
 
@@ -7,18 +17,19 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
 $busqueda = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
+$f_rol    = isset($_GET['f_rol']) ? trim($_GET['f_rol']) : 'Todos';
+$f_estado = isset($_GET['f_estado']) ? trim($_GET['f_estado']) : 'Todos';
 
 // 1. Crear el libro y configurar la hoja activa
 $spreadsheet = new Spreadsheet();
 $sheet = $spreadsheet->getActiveSheet();
-$sheet->setTitle('Listado de Clientes');
+$sheet->setTitle('Listado de Personal');
 
-// 2. Título principal combinado (Columnas A hasta E)
-$sheet->mergeCells('A1:E1');
-$sheet->setCellValue('A1', 'LISTADO DE CLIENTES REGISTRADOS - PLANETA FÚTBOL / PÁDEL');
+// 2. Título principal combinado (Columnas A hasta D)
+$sheet->mergeCells('A1:D1');
+$sheet->setCellValue('A1', 'LISTADO DEL PERSONAL REGISTRADO - PLANETA FÚTBOL / PÁDEL');
 $sheet->getStyle('A1')->applyFromArray([
     'font' => [
         'bold' => true,
@@ -36,13 +47,29 @@ $sheet->getStyle('A1')->applyFromArray([
 ]);
 $sheet->getRowDimension(1)->setRowHeight(32);
 
-// Subtítulo centrado y con letra derecha
-$subtitulo = 'Generado el: ' . date('d/m/Y H:i');
+// Subtítulo con descripción clara de los filtros aplicados
+$detallesFiltro = [];
 if ($busqueda !== '') {
-    $subtitulo .= '  |  Filtro aplicado: "' . $busqueda . '"';
+    $detallesFiltro[] = 'Búsqueda: "' . $busqueda . '"';
+}
+if ($f_rol !== '' && $f_rol !== 'Todos') {
+    $nombreRol = (strtolower($f_rol) === 'duenio') ? 'Dueño' : ucfirst($f_rol);
+    $detallesFiltro[] = 'Rol: ' . $nombreRol;
+} else {
+    $detallesFiltro[] = 'Rol: Todos los roles';
 }
 
-$sheet->mergeCells('A2:E2');
+if ($f_estado === 'Activo') {
+    $detallesFiltro[] = 'Estado: Activos';
+} elseif ($f_estado === 'Inactivo') {
+    $detallesFiltro[] = 'Estado: Suspendidos (Inactivos)';
+} else {
+    $detallesFiltro[] = 'Estado: Todos los empleados';
+}
+
+$subtitulo = 'Generado el: ' . date('d/m/Y H:i') . ' hs  |  ' . implode('  •  ', $detallesFiltro);
+
+$sheet->mergeCells('A2:D2');
 $sheet->setCellValue('A2', $subtitulo);
 $sheet->getStyle('A2')->applyFromArray([
     'font' => [
@@ -58,10 +85,10 @@ $sheet->getStyle('A2')->applyFromArray([
 $sheet->getRowDimension(2)->setRowHeight(20);
 
 // 3. Cabeceras de la tabla (Fila 4)
-$cabeceras = ['Nombre', 'Apellido', 'DNI', 'Teléfono', 'Correo'];
+$cabeceras = ['Usuario', 'Rol', 'Correo', 'Estado'];
 $sheet->fromArray($cabeceras, null, 'A4');
 
-$sheet->getStyle('A4:E4')->applyFromArray([
+$sheet->getStyle('A4:D4')->applyFromArray([
     'font' => [
         'bold' => true,
         'size' => 11,
@@ -84,27 +111,57 @@ $sheet->getStyle('A4:E4')->applyFromArray([
 ]);
 $sheet->getRowDimension(4)->setRowHeight(24);
 
-// 4. Consulta SQL y carga de filas (a partir de la fila 5)
-$sql = "SELECT nombre, apellido, dni, telefono, correo FROM clientes 
-        WHERE dni LIKE :busqueda OR nombre LIKE :busqueda OR apellido LIKE :busqueda
-        ORDER BY apellido ASC, nombre ASC";
+// 4. Consulta SQL filtrada
+$where = " WHERE 1=1 ";
+$params = [];
+
+if ($busqueda !== '') {
+    $where .= " AND (nombre LIKE :busqueda OR correo LIKE :busqueda) ";
+    $params[':busqueda'] = "%$busqueda%";
+}
+
+if ($f_rol !== '' && $f_rol !== 'Todos') {
+    if (in_array(strtolower($f_rol), ['duenio', 'dueño'])) {
+        $where .= " AND LOWER(rol) IN ('duenio', 'dueño') ";
+    } else {
+        $where .= " AND rol = :rol ";
+        $params[':rol'] = $f_rol;
+    }
+}
+
+if ($f_estado === 'Activo') {
+    $where .= " AND estado = 'Activo' ";
+} elseif ($f_estado === 'Inactivo') {
+    $where .= " AND estado = 'Inactivo' ";
+}
+
+$sql = "SELECT nombre, rol, correo, estado FROM usuario 
+        $where 
+        ORDER BY CASE rol 
+            WHEN 'Duenio' THEN 1 
+            WHEN 'Administrador' THEN 2 
+            WHEN 'Recepcionista' THEN 3 
+            ELSE 4 
+        END ASC, idusuario ASC";
 $stmt = $conexion->prepare($sql);
-$stmt->execute([':busqueda' => "%$busqueda%"]);
+$stmt->execute($params);
 
 $fila = 5;
-$totalClientes = 0;
+$totalPersonal = 0;
 
-while ($c = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $sheet->setCellValue('A' . $fila, $c['nombre']);
-    $sheet->setCellValue('B' . $fila, $c['apellido']);
-    // Se guardan explícitamente como texto para evitar notación científica en teléfonos o DNIs
-    $sheet->setCellValueExplicit('C' . $fila, (string)$c['dni'], DataType::TYPE_STRING);
-    $sheet->setCellValueExplicit('D' . $fila, (string)$c['telefono'], DataType::TYPE_STRING);
-    $sheet->setCellValue('E' . $fila, $c['correo']);
+while ($u = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    $correo = !empty($u['correo']) ? $u['correo'] : '-';
+    $rol    = ucfirst($u['rol']);
+    $estado = (strtolower($u['estado']) === 'inactivo') ? 'Suspendido (Inactivo)' : 'Activo';
+
+    $sheet->setCellValue('A' . $fila, $u['nombre']);
+    $sheet->setCellValue('B' . $fila, $rol);
+    $sheet->setCellValue('C' . $fila, $correo);
+    $sheet->setCellValue('D' . $fila, $estado);
 
     $colorFondo = ($fila % 2 === 0) ? 'F4F2F8' : 'FFFFFF';
 
-    $sheet->getStyle("A{$fila}:E{$fila}")->applyFromArray([
+    $sheet->getStyle("A{$fila}:D{$fila}")->applyFromArray([
         'font' => ['name' => 'Arial', 'size' => 10],
         'fill' => [
             'fillType' => Fill::FILL_SOLID,
@@ -123,14 +180,14 @@ while ($c = $stmt->fetch(PDO::FETCH_ASSOC)) {
     ]);
     $sheet->getRowDimension($fila)->setRowHeight(20);
     $fila++;
-    $totalClientes++;
+    $totalPersonal++;
 }
 
 // 5. Fila de resumen al final
-if ($totalClientes > 0) {
-    $sheet->mergeCells("A{$fila}:E{$fila}");
-    $sheet->setCellValue("A{$fila}", "TOTAL DE CLIENTES LISTADOS: {$totalClientes}");
-    $sheet->getStyle("A{$fila}:E{$fila}")->applyFromArray([
+if ($totalPersonal > 0) {
+    $sheet->mergeCells("A{$fila}:D{$fila}");
+    $sheet->setCellValue("A{$fila}", "TOTAL DE PERSONAL LISTADO: {$totalPersonal}");
+    $sheet->getStyle("A{$fila}:D{$fila}")->applyFromArray([
         'font' => ['bold' => true, 'size' => 11, 'color' => ['rgb' => '2B1B54']],
         'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'E5DFF2']],
         'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
@@ -141,13 +198,13 @@ if ($totalClientes > 0) {
     ]);
     $sheet->getRowDimension($fila)->setRowHeight(24);
 } else {
-    $sheet->mergeCells('A5:E5');
-    $sheet->setCellValue('A5', 'No se encontraron clientes registrados.');
+    $sheet->mergeCells('A5:D5');
+    $sheet->setCellValue('A5', 'No se encontró personal con los filtros seleccionados.');
     $sheet->getStyle('A5')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 }
 
 // 6. Autoajustar el ancho de las columnas
-foreach (range('A', 'E') as $col) {
+foreach (range('A', 'D') as $col) {
     $sheet->getColumnDimension($col)->setAutoSize(true);
 }
 
@@ -156,7 +213,7 @@ if (ob_get_length()) {
     ob_end_clean();
 }
 
-$nombreArchivo = 'Reporte_Clientes_' . date('Y-m-d') . '.xlsx';
+$nombreArchivo = 'Reporte_Personal_' . date('Y-m-d') . '.xlsx';
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header('Content-Disposition: attachment; filename="' . $nombreArchivo . '"');
 header('Cache-Control: max-age=0');
@@ -164,3 +221,4 @@ header('Cache-Control: max-age=0');
 $writer = new Xlsx($spreadsheet);
 $writer->save('php://output');
 exit();
+?>
