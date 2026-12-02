@@ -71,7 +71,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión del Personal - Planeta de Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_personal.css?v=14"> 
+    <link rel="stylesheet" href="../css/estilos_personal.css?v=15"> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -245,6 +245,7 @@
                         <?php foreach ($listaUsuarios as $usuario): 
                             $estado_actual = isset($usuario['estado']) ? $usuario['estado'] : 'Activo';
                             $es_inactivo = (strtolower($estado_actual) === 'inactivo');
+                            $nombre_js = htmlspecialchars($usuario['nombre'], ENT_QUOTES);
                         ?>
                             <tr>
                                 <td><?= htmlspecialchars($usuario['nombre']) ?></td>
@@ -263,20 +264,26 @@
                                             <span class="sin-permisos">CUENTA PRINCIPAL</span>
                                         <?php else: ?>
                                             <?php if($es_inactivo): ?>
-                                                <a href="../php/reactivar_usuario.php?id=<?= $usuario['idusuario'] ?>" class="btn-editar btn-reactivar" onclick="return confirm('¿Restaurar el acceso?');">
+                                                <a href="../php/reactivar_usuario.php?id=<?= $usuario['idusuario'] ?>" 
+                                                   class="btn-editar btn-reactivar" 
+                                                   onclick="abrirModalConfirmacionPersonal(event, this.href, 'reactivar', '<?= $nombre_js ?>')">
                                                     <i class="fas fa-user-check"></i> Reactivar
                                                 </a>
                                             <?php else: ?>
                                                 <button type="button" class="btn-editar btn-accion-editar" 
-                                                        onclick="abrirModal(<?= $usuario['idusuario'] ?>, '<?= htmlspecialchars($usuario['nombre']) ?>', '<?= htmlspecialchars($usuario['rol']) ?>', '<?= htmlspecialchars($usuario['correo'] ?? '') ?>')">
+                                                        onclick="abrirModal(<?= $usuario['idusuario'] ?>, '<?= $nombre_js ?>', '<?= htmlspecialchars($usuario['rol'], ENT_QUOTES) ?>', '<?= htmlspecialchars($usuario['correo'] ?? '', ENT_QUOTES) ?>')">
                                                     <i class="fas fa-edit"></i> Editar
                                                 </button>
 
-                                                <a href="../php/resetear_clave.php?id=<?= $usuario['idusuario'] ?>" class="btn-editar" onclick="return confirm('¿Seguro que querés resetear la clave a 1234?');">
+                                                <a href="../php/resetear_clave.php?id=<?= $usuario['idusuario'] ?>" 
+                                                   class="btn-editar" 
+                                                   onclick="abrirModalConfirmacionPersonal(event, this.href, 'resetear', '<?= $nombre_js ?>')">
                                                     <i class="fas fa-key"></i> Contraseña
                                                 </a>
                                                 
-                                                <a href="../php/eliminar_usuario.php?id=<?= $usuario['idusuario'] ?>" class="btn-eliminar btn-suspender" onclick="return confirm('¿Estás seguro de suspender a este empleado?');">
+                                                <a href="../php/eliminar_usuario.php?id=<?= $usuario['idusuario'] ?>" 
+                                                   class="btn-eliminar btn-suspender" 
+                                                   onclick="abrirModalConfirmacionPersonal(event, this.href, 'suspender', '<?= $nombre_js ?>')">
                                                     <i class="fas fa-user-slash"></i> Suspender
                                                 </a>
                                             <?php endif; ?>
@@ -312,7 +319,7 @@
     </div>
 </div>
 
-<!-- Modal -->
+<!-- Modal Editar Empleado -->
 <div id="modalEditar" class="modal">
     <div class="modal-content">
         <span class="close" onclick="cerrarModal()">&times;</span>
@@ -344,8 +351,30 @@
     </div>
 </div>
 
+<!-- Modal de Confirmación Personalizado (Suspender / Reactivar / Contraseña) -->
+<div id="modalConfirmacionPersonal" class="modal-overlay">
+    <div class="modal-caja">
+        <div class="modal-header">
+            <div class="modal-titulo">
+                <i id="modalIcono" class="fas fa-exclamation-triangle"></i>
+                <span id="modalTituloTexto">CONFIRMAR ACCIÓN</span>
+            </div>
+            <button type="button" class="modal-cerrar-x" onclick="cerrarModalConfirmacionPersonal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="modalMensaje" class="modal-texto-principal"></p>
+            <p id="modalSubmensaje" class="modal-texto-secundario"></p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-cancelar" onclick="cerrarModalConfirmacionPersonal()">Cancelar</button>
+            <a href="#" id="btnModalConfirmar" class="btn-modal-confirmar">Confirmar</a>
+        </div>
+    </div>
+</div>
+
 <script src="../js/menu_desplegable.js"></script>
 <script src="../js/modal_personal.js"></script>
+<script src="../js/confirmacion_modal_personal.js"></script>
 <script src="../js/alerta_cliente.js"></script>
 <script src="../js/buscador_personal.js"></script>
 
