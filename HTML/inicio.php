@@ -56,7 +56,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Clientes - Planeta de Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_inicio.css?v=11">
+    <link rel="stylesheet" href="../css/estilos_inicio.css?v=12">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -171,6 +171,10 @@
 
             </form>
 
+            <div class="aviso-scroll-movil">
+                <i class="fas fa-arrows-alt-h"></i> Deslizá la tabla para ver más columnas
+            </div>
+
             <div class="table-responsive-wrapper">
                 <table class="tabla-moderna">
                     <thead>
@@ -189,6 +193,7 @@
                             <?php foreach ($resultado_clientes as $fila) { 
                                 $es_inactivo = (strtolower($fila['estado']) == 'inactivo');
                                 $correo_cliente = !empty($fila['correo']) ? $fila['correo'] : 'No registrado';
+                                $nombre_completo = htmlspecialchars($fila['nombre'] . ' ' . $fila['apellido'], ENT_QUOTES);
                             ?>
                                 <tr class="<?php echo $es_inactivo ? 'tabla-opaca' : ''; ?>">
                                     <td><?php echo htmlspecialchars($fila['nombre'] . ' ' . $fila['apellido']); ?></td>
@@ -203,9 +208,17 @@
 
                                             <?php if (in_array(strtolower($rol_usuario), ['admin', 'administrador', 'duenio', 'dueño'])): ?>
                                                 <?php if($es_inactivo): ?>
-                                                    <a href="../php/reactivar_cliente.php?id=<?php echo $fila['idclientes'];?>" class="btn-editar btn-reactivar" onclick="return confirm('¿Restaurar a este cliente?')">Reactivar</a>
+                                                    <a href="../php/reactivar_cliente.php?id=<?php echo $fila['idclientes'];?>" 
+                                                       class="btn-editar btn-reactivar" 
+                                                       onclick="abrirModalConfirmacion(event, this.href, 'reactivar', '<?php echo $nombre_completo; ?>')">
+                                                       Reactivar
+                                                    </a>
                                                 <?php else: ?>
-                                                    <a href="../php/eliminar_cliente.php?id=<?php echo $fila['idclientes'];?>" class="btn-eliminar btn-suspender" onclick="return confirm('¿Deseas suspender a este cliente?')">Suspender</a>
+                                                    <a href="../php/eliminar_cliente.php?id=<?php echo $fila['idclientes'];?>" 
+                                                       class="btn-eliminar btn-suspender" 
+                                                       onclick="abrirModalConfirmacion(event, this.href, 'suspender', '<?php echo $nombre_completo; ?>')">
+                                                       Suspender
+                                                    </a>
                                                 <?php endif; ?>
                                             <?php else: ?>
                                                 <span class="sin-permisos">Sin permisos</span>
@@ -239,10 +252,32 @@
             <?php endif; ?>
         </div>
     </div>
+
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
+    <div id="modalConfirmacion" class="modal-overlay">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <div class="modal-titulo">
+                    <i id="modalIcono" class="fas fa-exclamation-triangle"></i>
+                    <span id="modalTituloTexto">CONFIRMAR ACCIÓN</span>
+                </div>
+                <button type="button" class="modal-cerrar-x" onclick="cerrarModalConfirmacion()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMensaje" class="modal-texto-principal"></p>
+                <p id="modalSubmensaje" class="modal-texto-secundario"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancelar" onclick="cerrarModalConfirmacion()">Cancelar</button>
+                <a href="#" id="btnModalConfirmar" class="btn-modal-confirmar">Confirmar</a>
+            </div>
+        </div>
+    </div>
     
     <script src="../js/menu_desplegable.js"></script>
     <script src="../js/alerta_cliente.js"></script>
     <script src="../js/filtro_inicio.js"></script>
+    <script src="../js/confirmacion_modal_inicio.js"></script>
     
 </body>
 </html>
