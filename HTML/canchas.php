@@ -46,7 +46,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Canchas - Planeta de Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_canchas.css?v=5">
+    <link rel="stylesheet" href="../css/estilos_canchas.css?v=6">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -111,8 +111,8 @@
             <form action="../php/registrar_cancha.php" method="POST" class="reserva-form">
                 <div class="grid-split">
                     <div class="seccion-imagenes">
-                        <img src="../img/futboll.png" alt="Foto Cancha 1" class="img-cuadro">
-                        <img src="../img/padell.png" alt="Foto Cancha 2" class="img-cuadro">
+                        <img src="../img/futbol-2.png" alt="Foto Cancha 1" class="img-cuadro">
+                        <img src="../img/padel-2.png" alt="Foto Cancha 2" class="img-cuadro">
                     </div>
 
                     <div class="seccion-form">
@@ -139,15 +139,12 @@
 
                         <button type="submit" class="btn-guardar btn-full btn-margen">GUARDAR CANCHA</button>
                     </div>
-
-                    <!--<span class="asterisco">*</span>-->
                 </div>
             </form>
         </div>
 
         <div class="table-container">
             
-            <!-- TÍTULO (Preparado con el mismo layout por si luego querés agregar los botones de exportar acá) -->
             <div class="header-lista">
                 <h2>LISTADO DE LAS CANCHAS</h2>
             </div>
@@ -172,7 +169,6 @@
                         <select name="f_estado" onchange="document.getElementById('formFiltros').submit();">
                             <option value="Activa" <?php echo ($f_estado == 'Activa') ? 'selected' : ''; ?>>Activas</option>
                             <option value="Inactiva" <?php echo ($f_estado == 'Inactiva') ? 'selected' : ''; ?>>Suspendidas</option>
-                            <option value="Todos" <?php echo ($f_estado == 'Todos') ? 'selected' : ''; ?>>Todos los estados</option>
                         </select>
                     </div>
                     
@@ -182,8 +178,12 @@
                         <?php endif; ?>
                     </div>
                 </div>
-
+ 
             </form>
+
+            <div class="aviso-scroll-movil">
+                <i class="fas fa-arrows-alt-h"></i> Deslizá la tabla para ver más columnas
+            </div>
 
             <div class="table-responsive-wrapper">
                 <table class="tabla-moderna">
@@ -202,6 +202,7 @@
                             <?php foreach ($resultado_canchas as $fila) { 
                                 $estado_actual = isset($fila['estado']) ? $fila['estado'] : 'Activa';
                                 $es_inactiva = (strtolower($estado_actual) === 'inactiva');
+                                $nombre_cancha_js = htmlspecialchars($fila['tipo_cancha'], ENT_QUOTES);
                             ?>
                                 <tr style="<?php echo $es_inactiva ? 'opacity: 0.6;' : ''; ?>">
                                     <td><strong><?php echo htmlspecialchars($fila['tipo_cancha']); ?></strong></td>
@@ -213,7 +214,11 @@
                                         <div class="acciones-flex">
                                             <?php if (in_array(strtolower($_SESSION['usuario_rol']), ['admin', 'administrador', 'duenio', 'dueño'])): ?>
                                                 <?php if (!$es_inactiva): ?>
-                                                    <a href="../php/eliminar_cancha.php?id=<?php echo $fila['idcancha']; ?>" class="btn-eliminar" onclick="return confirm('¿Deseas suspender esta cancha?')">Suspender</a>
+                                                    <a href="../php/eliminar_cancha.php?id=<?php echo $fila['idcancha']; ?>" 
+                                                       class="btn-eliminar" 
+                                                       onclick="abrirModalConfirmacionCancha(event, this.href, '<?php echo $nombre_cancha_js; ?>')">
+                                                       Suspender
+                                                    </a>
                                                 <?php endif; ?>
                                             <?php else: ?>
                                                 <span class="sin-permisos">Sin Permisos</span>
@@ -229,8 +234,30 @@
         </div>
     </div>
 
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
+    <div id="modalConfirmacionCancha" class="modal-overlay">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <div class="modal-titulo">
+                    <i class="fas fa-ban"></i>
+                    <span>SUSPENDER CANCHA</span>
+                </div>
+                <button type="button" class="modal-cerrar-x" onclick="cerrarModalConfirmacionCancha()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMensajeCancha" class="modal-texto-principal"></p>
+                <p class="modal-texto-secundario">La cancha quedará inhabilitada para nuevas reservas hasta que vuelva a activarse.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancelar" onclick="cerrarModalConfirmacionCancha()">Cancelar</button>
+                <a href="#" id="btnModalConfirmarCancha" class="btn-modal-confirmar">Sí, suspender</a>
+            </div>
+        </div>
+    </div>
+
     <script src="../js/menu_desplegable.js"></script>
     <script src="../js/alerta_cliente.js"></script>
+    <script src="../js/confirmacion_modal_cancha.js"></script>
 
 </body>
 </html>
