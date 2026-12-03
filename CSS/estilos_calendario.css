@@ -316,13 +316,9 @@ body {
     text-decoration: none;
     color: #222;
     background-color: #ffffff;
-    border: 1px solid #ececf2;
+    border: 1.5px solid #e2e2ec;
     padding: 3px 2px;
-    transition: background-color 0.2s ease, transform 0.15s ease;
-}
-
-a.mini-cal-celda:hover {
-    background-color: #e8f1fc;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .mini-cal-celda.fuera-mes {
@@ -332,14 +328,21 @@ a.mini-cal-celda:hover {
 }
 
 .mini-cal-celda.es-hoy {
-    border-color: #1976d2;
+    border: 2.5px solid #2b1b54;
     font-weight: 800;
 }
 
 .mini-cal-celda.seleccionado {
-    background-color: #1976d2;
-    border-color: #1976d2;
+    background-color: #2b1b54;
+    border: 2.5px solid #2b1b54;
     color: #ffffff;
+}
+
+a.mini-cal-celda:hover,
+a.mini-cal-celda.seleccionado:hover {
+    background-color: #ffffff;
+    border: 2.5px solid #2b1b54;
+    color: #000000;
 }
 
 .mini-cal-numero {
@@ -358,8 +361,8 @@ a.mini-cal-celda:hover {
 }
 
 .dot-mini {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     display: inline-block;
 }
@@ -377,7 +380,11 @@ a.mini-cal-celda:hover {
 }
 
 .mini-cal-celda.seleccionado .dot-mini {
-    background-color: #ffffff;
+    box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+a.mini-cal-celda.seleccionado:hover .dot-mini {
+    box-shadow: none;
 }
 
 /* LEYENDA DE ESTADOS */
