@@ -29,8 +29,8 @@ if (isset($_GET['id']) && isset($_GET['accion'])) {
             $metodo = 'Efectivo'; // Usualmente el saldo en el local es en efectivo
             $detalle_pago = 'Monto Restante'; // <-- ACÁ DEFINIMOS QUE ES EL SALDO
         } else {
-            // Si mandan cualquier otra palabra rara, los devolvemos al panel
-            header("Location: ../html/reservas.php");
+            // Si mandan cualquier otra palabra rara, los devolvemos a la lista de reservas
+            header("Location: ../html/lista_reservas.php");
             exit();
         }
 
@@ -58,7 +58,7 @@ if (isset($_GET['id']) && isset($_GET['accion'])) {
             $stmt_pago->execute([
                 ':monto' => $monto_pago,
                 ':metodo' => $metodo,
-                ':detalle' => $detalle_pago, // <-- AGREGADO AL EXECUTE
+                ':detalle' => $detalle_pago,
                 ':id_usuario' => $id_admin,
                 ':id_reserva' => $id_reserva
             ]);
@@ -67,9 +67,9 @@ if (isset($_GET['id']) && isset($_GET['accion'])) {
         // 6. ¡Todo salió perfecto! Guardamos ambos cambios juntos (COMMIT)
         $conexion->commit(); 
 
-        // Volvemos a la pantalla de reservas
-        header("Location: ../html/reservas.php?mensaje=actualizado");
-        exit(); 
+        // Volvemos a la pantalla de lista de reservas
+        header("Location: ../html/lista_reservas.php?mensaje=actualizado");
+        exit();
 
     } catch (PDOException $e) {
         // SI ALGO FALLA, DESHACEMOS TODO (ROLLBACK) para no dejar datos a medias
@@ -80,7 +80,7 @@ if (isset($_GET['id']) && isset($_GET['accion'])) {
     }
 } else {
     // Si entran al archivo directo sin hacer clic en un botón
-    header("Location: ../html/reservas.php");
+    header("Location: ../html/lista_reservas.php");
     exit();
 }
 ?>
