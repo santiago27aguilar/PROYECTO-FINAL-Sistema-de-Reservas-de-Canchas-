@@ -155,7 +155,7 @@ $es_filtro_por_defecto = (
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Pagos - Planeta de Futbol</title>
     <?php include 'head_comun.php'; ?>
-    <link rel="stylesheet" href="../css/estilos_pagos.css?v=23">
+    <link rel="stylesheet" href="../css/estilos_pagos.css?v=24">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body> 
@@ -330,12 +330,16 @@ $es_filtro_por_defecto = (
                         <button type="button" id="btn-rapido-personalizado-pagos" class="btn-rapido <?= ($rapido_activo === 'personalizado') ? 'activo' : '' ?>">Personalizado</button>
                     </div>
                 </div>
-
+ 
             </form>
 
             <div class="resumen-caja-pagos">
                 <span>Movimientos encontrados: <strong><?= $total_registros ?></strong></span>
                 <span>Total del filtro: <strong>$<?= number_format($total_monto_filtrado, 2, ',', '.') ?></strong></span>
+            </div>
+
+            <div class="aviso-scroll-movil">
+                <i class="fas fa-arrows-alt-h"></i> Deslizá la tabla para ver más columnas
             </div>
 
             <div class="table-responsive-wrapper">
@@ -358,14 +362,16 @@ $es_filtro_por_defecto = (
                         <?php else: ?>
                             <?php foreach($resultado_pagos as $f) { 
                                 $es_anulado = (isset($f['estado']) && strtolower($f['estado']) === 'anulado');
+                                $nombre_cliente_js = htmlspecialchars($f['nombre'] . " " . $f['apellido'], ENT_QUOTES);
+                                $monto_js = number_format($f['monto'], 2);
                             ?>
                             <tr class="<?php echo $es_anulado ? 'tr-anulado' : ''; ?>">
-                                <td><strong>$<?php echo number_format($f['monto'], 2); ?></strong></td>
+                                <td><strong>$<?php echo $monto_js; ?></strong></td>
                                 <td><?php echo ucfirst($f['metodo_pago']); ?></td>
                                 <td><?php echo !empty($f['detalle_senia']) ? $f['detalle_senia'] : '-'; ?></td>
                                 <td><?php echo !empty($f['fecha_pago']) ? date("d/m/Y H:i", strtotime($f['fecha_pago'])) : '-'; ?></td>
-                                <td><?php echo $f['nombre'] . " " . $f['apellido']; ?></td>
-                                <td><?php echo $f['tipo_cancha']; ?></td>
+                                <td><?php echo htmlspecialchars($f['nombre'] . " " . $f['apellido']); ?></td>
+                                <td><?php echo htmlspecialchars($f['tipo_cancha']); ?></td>
                                 <td class="estado-columna <?php echo $es_anulado ? 'estado-anulado' : 'estado-completado'; ?>">
                                     <?php echo $es_anulado ? 'ANULADO' : 'COMPLETADO'; ?>
                                 </td>
@@ -373,7 +379,11 @@ $es_filtro_por_defecto = (
                                     <div class="acciones-flex">
                                         <?php if (in_array(strtolower($_SESSION['usuario_rol']), ['admin', 'administrador', 'duenio', 'dueño'])): ?>
                                             <?php if (!$es_anulado): ?>
-                                                <a href="../php/eliminar_pagos.php?id=<?php echo $f['idpagos']; ?>" class="btn-eliminar" onclick="return confirm('¿Deseas anular este pago? La reserva volverá a estar pendiente.')">Anular</a>
+                                                <a href="../php/eliminar_pagos.php?id=<?php echo $f['idpagos']; ?>" 
+                                                   class="btn-eliminar" 
+                                                   onclick="abrirModalAnularPago(event, this.href, '<?php echo $nombre_cliente_js; ?>', '<?php echo $monto_js; ?>')">
+                                                   Anular
+                                                </a>
                                             <?php endif; ?>
                                         <?php else: ?>
                                             <span class="sin-permisos">Sin Permisos</span>
@@ -409,8 +419,30 @@ $es_filtro_por_defecto = (
         </div>
     </div> 
 
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (CONFIRMAR PAGO / ANULAR PAGO) -->
+    <div id="modalConfirmacionPagos" class="modal-confirmacion-overlay">
+        <div class="modal-pagos-caja">
+            <div id="modalPagosHeader" class="modal-pagos-header">
+                <div class="modal-pagos-titulo">
+                    <i id="modalPagosIcono" class="fas fa-check-circle"></i>
+                    <span id="modalPagosTituloTexto">CONFIRMAR ACCIÓN</span>
+                </div>
+                <button type="button" class="modal-pagos-cerrar-x" onclick="cerrarModalConfirmacionPagos()">&times;</button>
+            </div>
+            <div class="modal-pagos-body">
+                <p id="modalPagosMensaje" class="modal-pagos-texto-principal"></p>
+                <p id="modalPagosSubmensaje" class="modal-pagos-texto-secundario"></p>
+            </div>
+            <div class="modal-pagos-footer">
+                <button type="button" class="btn-modal-cancelar" onclick="cerrarModalConfirmacionPagos()">Cancelar</button>
+                <a href="#" id="btnModalPagosConfirmar" class="btn-modal-confirmar">Confirmar</a>
+            </div>
+        </div>
+    </div>
+
     <script src="../js/menu_desplegable.js"></script>
-    <script src="../js/calculos_pagos.js?v=1"></script>
+    <script src="../js/calculos_pagos.js"></script>
+    <script src="../js/confirmacion_modal_pagos.js"></script>
     <script src="../js/alerta_cliente.js"></script>
     <script src="../js/modal_qr.js"></script>
     <script src="../js/filtros_pagos.js"></script>
