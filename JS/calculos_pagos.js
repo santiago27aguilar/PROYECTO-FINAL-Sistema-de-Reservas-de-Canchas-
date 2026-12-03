@@ -37,46 +37,24 @@ document.addEventListener('change',function(e){
 });
 
 document.addEventListener('DOMContentLoaded', function(){
-
-    const form = document.getElementById('formPago');
-
-    if(form){
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const monto = document.getElementById('monto_resultado').value;
-            const reserva = document.getElementsByName('id_reserva')[0].value;
-
-            if(reserva === "" || monto <= 0){
-                alert("Error: debes seleccionar una reserva valida antes de confirmar.");
-                return;
-            }
-
-            // ACÁ ESTÁ EL CAMBIO: El mensaje ya no dice que la cancha queda libre
-            const mensaje = "Confirmar el registro de este pago por $" + monto + "?\n\n" + "Al aceptar: \n" + "- La reserva se marcara como 'Pagado'.";
-
-            if(confirm(mensaje)){
-                this.submit();
-            }
-        });
-    }
- 
     const metodoSelect = document.getElementById('metodo');
     if(metodoSelect){
         metodoSelect.addEventListener('change', mostrarOpciones);
     }
 
     mostrarOpciones();
-
 });
 
-document.getElementById('buscarPago').addEventListener('keyup', function() {
-    const texto = this.value.toLowerCase();
-    const filas = document.querySelectorAll('table tr');
+const inputBuscarPago = document.getElementById('buscarPago');
+if (inputBuscarPago) {
+    inputBuscarPago.addEventListener('keyup', function() {
+        const texto = this.value.toLowerCase();
+        const filas = document.querySelectorAll('table tr');
 
-    filas.forEach((fila, indice)=>{
-        if (indice === 0) return;
-        const contenidoFila = fila.textContent.toLocaleLowerCase();
-        fila.style.display = contenidoFila.includes(texto) ? '' : 'none';
-    })
-});
+        filas.forEach((fila, indice)=>{
+            if (indice === 0) return;
+            const contenidoFila = fila.textContent.toLocaleLowerCase();
+            fila.style.display = contenidoFila.includes(texto) ? '' : 'none';
+        });
+    });
+}
