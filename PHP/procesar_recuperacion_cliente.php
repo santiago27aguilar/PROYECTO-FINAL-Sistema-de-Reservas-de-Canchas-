@@ -42,8 +42,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $mail->CharSet = 'UTF-8';
                 $mail->Host = 'smtp.gmail.com';
                 $mail->SMTPAuth = true;
-                $mail->Username = 'santiagaguilardecano@gmail.com'; 
-                $mail->Password = 'cbvn rpkh gdnj fgpq'; 
+                $mail->Username = ''; 
+                $mail->Password = ''; 
                 $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
                 $mail->Port = 587;
 
