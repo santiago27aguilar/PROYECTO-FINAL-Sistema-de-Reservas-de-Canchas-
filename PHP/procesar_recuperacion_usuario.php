@@ -34,8 +34,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $mail->SMTPAuth = true;
             
             // --- ACÁ PONÉS TUS DATOS ---
-            $mail->Username = 'santiagaguilardecano@gmail.com'; 
-            $mail->Password = 'cbvn rpkh gdnj fgpq'; 
+            $mail->Username = ''; 
+            $mail->Password = ''; 
             // ---------------------------
 
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
